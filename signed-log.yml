@@ -1,0 +1,26 @@
+name: signed-log tests
+on:
+  push:
+    paths: ["signed-log/**", ".github/workflows/signed-log.yml"]
+  pull_request:
+    paths: ["signed-log/**"]
+jobs:
+  firmware:
+    name: Build the witness firmware (ESP32)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install platformio
+      - run: pio run -d signed-log/temoin
+  logic:
+    name: Run the firmware on a PC and test the verifier
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: bash signed-log/tests/run_tests.sh
