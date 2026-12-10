@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icone Sanad : un rameau d'olivier (tige, deux feuilles, une olive) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Tige -->
+    <path
+        android:pathData="M40,74 C48,64 56,54 68,38"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3"
+        android:strokeLineCap="round" />
+    <!-- Feuille du haut -->
+    <group
+        android:pivotX="58"
+        android:pivotY="48"
+        android:rotation="35">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M58,30 C65,38 65,50 58,58 C51,50 51,38 58,30 Z" />
+    </group>
+    <!-- Feuille du bas -->
+    <group
+        android:pivotX="48"
+        android:pivotY="62"
+        android:rotation="-60">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M48,46 C54,52 54,62 48,70 C42,62 42,52 48,46 Z" />
+    </group>
+    <!-- Olive -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M64,64 m-5,0 a5,6 0,1 0,10 0 a5,6 0,1 0,-10 0" />
+</vector>

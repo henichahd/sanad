@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sanad Web Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Readex+Pro:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#EEF1EA,#141a15);--card:light-dark(#FFFFFF,#1f2721);--ink:light-dark(#1F2A2E,#E8EEE6);--ink2:light-dark(#4A5A4E,#A9B8AC);--line:light-dark(#DDE3D8,#334037);--olive:#2E5E3A;--leaf:#C0DD97;--red:#A32D2D;--amber:#854F0B}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Readex Pro',Arial,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #E8B27A;outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+.etat.bleu{background:light-dark(#E6EEFB,#1c2638);color:light-dark(#1B3F7A,#bcd0f2)}
+.bouge{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:14px;cursor:pointer}
+.bouge input{width:20px;height:20px;accent-color:var(--olive)}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--olive);color:#fff;padding:14px max(3vw,14px);display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
+.brand{display:flex;align-items:center;gap:12px;flex:1 1 320px}
+.brand h1{margin:0;font-size:24px;line-height:1.1}
+.brand p{margin:2px 0 0;font-size:13.5px;color:#EAF3DE;max-width:62ch}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.langs{display:flex;background:#244A2E;border-radius:999px;padding:3px}
+.langs button{border:0;background:transparent;color:#EAF3DE;min-height:36px;padding:0 12px;border-radius:999px;font-size:14px}
+.langs button[aria-pressed=true]{background:#fff;color:var(--olive);font-weight:700}
+.pill{border:2px solid #C0DD97;background:transparent;color:#fff;min-height:40px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:6px}
+.pill.on{background:#C0DD97;color:#1F3A24}
+.howto{margin:0;padding:10px max(3vw,14px);background:#DCE8CF;color:#27500A;font-size:14.5px}
+:root[data-theme=dark] .howto{background:#24331f;color:#cfe3b5}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .howto{background:#24331f;color:#cfe3b5}}
+</style>
+<header class="top">
+  <div class="brand">
+    <svg width="48" height="48" viewBox="0 0 240 240" aria-hidden="true"><rect width="240" height="240" rx="54" fill="#244A2E"/><path d="M136 84 C104 82 74 112 86 168" fill="none" stroke="#C0DD97" stroke-width="7" stroke-linecap="round"/><circle cx="156" cy="66" r="17" fill="#fff"/><path d="M142 90 C128 92 104 106 94 132" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"/><path d="M94 132 C97 156 92 178 96 198" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"/><path d="M130 98 C134 122 140 142 150 162" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"/><text x="62" y="72" transform="rotate(-16 62 58)" text-anchor="middle" font-family="Aref Ruqaa, serif" font-size="60" font-weight="700" fill="#fff">سند</text></svg>
+    <div><h1 id="c-titre">Sanad Web Demo</h1><p id="c-sous"></p></div>
+  </div>
+  <div class="tools">
+    <div class="langs" role="group" aria-label="Language">
+      <button data-a="lang" data-v="en">English</button><button data-a="lang" data-v="fr">Français</button><button data-a="lang" data-v="ar">العربية</button><button data-a="lang" data-v="tn">تونسي</button>
+    </div>
+    <button class="pill on" data-a="sonc" id="b-sonc" aria-pressed="true"></button><button class="pill on" data-a="sont" id="b-sont" aria-pressed="true"></button>
+    <button class="pill" data-a="ble" id="b-ble"></button>
+  </div>
+</header>
+<p class="howto" id="c-howto"></p>
+<p class="howto" id="c-ble-msg" hidden style="background:#FAEEDA;color:#633806"></p>
+
+<style>
+.tabs{display:none;gap:4px;margin:10px 12px 0;padding:4px;border-radius:14px;background:#E4EADF}
+:root[data-theme=dark] .tabs{background:#26302a}
+.tabs button{flex:1;border:0;background:transparent;min-height:42px;border-radius:10px;color:var(--ink2);font-size:14px}
+.tabs button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:700}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) 150px 410px;gap:18px;padding:18px max(3vw,14px);max-width:1360px;margin:0 auto;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px}
+.panel h2{margin:0 0 4px;font-size:19px}
+.panel .d{margin:0 0 12px;font-size:13.5px;color:var(--ink2)}
+@media (max-width:1080px){.bench{grid-template-columns:minmax(0,1fr) 410px}.relay{grid-column:1/-1;order:3}}
+@media (max-width:860px){.tabs{display:flex}.bench{grid-template-columns:minmax(0,1fr);padding:12px}
+ .bench[data-tab=c] .phonewrap,.bench[data-tab=c] .relay,.bench[data-tab=c]~.logwrap{display:none}
+ .bench[data-tab=t] .belts,.bench[data-tab=t] .relay,.bench[data-tab=t]~.logwrap{display:none}
+ .bench[data-tab=j] .belts,.bench[data-tab=j] .phonewrap{display:none}}
+</style>
+<nav class="tabs" id="tabs"><button data-a="tab" data-v="c" aria-pressed="true" id="t-c"></button><button data-a="tab" data-v="t" aria-pressed="false" id="t-t"></button><button data-a="tab" data-v="j" aria-pressed="false" id="t-j"></button></nav>
+
+<main class="bench" id="bench" data-tab="c">
+
+<style>
+.who{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.who button{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px 4px 4px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:14px}
+.who button[aria-pressed=true]{border-color:var(--olive);font-weight:700}
+.dot{width:34px;height:34px;border-radius:50%;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;box-shadow:inset 0 0 0 3px rgba(255,255,255,.35);flex:none}
+.flag{width:10px;height:10px;border-radius:50%;background:#A32D2D;display:inline-block}
+.beltpic{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:center;background:light-dark(#F4F7F2,#18201a);border-radius:18px;padding:14px}
+@media (max-width:560px){.beltpic{grid-template-columns:minmax(0,1fr)}}
+.segexo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border-radius:14px;background:light-dark(#E4EADF,#26302a);margin-bottom:10px}
+.segexo button{border:0;background:transparent;min-height:40px;border-radius:10px;color:var(--ink2);font-size:14px}
+.segexo button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:700}
+.leg{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.35}
+.leg li{display:flex;gap:8px;align-items:flex-start}
+.lt{width:18px;height:18px;flex:none;border-radius:50%;background:#2E5E3A;color:#fff;font-size:10.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}
+.noteexo{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:light-dark(#FAEEDA,#3a2f1d);color:light-dark(#633806,#f0d6ad);font-size:12.5px;line-height:1.4}
+.ctitre{margin:16px 0 6px;font-size:15px}
+.plus summary{cursor:pointer;margin:16px 0 8px;font-size:15px;font-weight:700;min-height:32px}
+.comp{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:13.5px}
+.cr{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,5.5em) minmax(0,1fr);gap:8px;padding:7px 12px;border-top:1px solid var(--line)}
+.cr:first-child{border-top:0}.cr span:nth-child(2){color:var(--ink2)}
+.cr.vif{background:light-dark(#EAF3DE,#203020)}.cr.vif span:last-child{font-weight:700;color:light-dark(#27500A,#cfe3b5)}
+.porte{display:inline-block;margin:0 0 10px;padding:4px 10px;border-radius:999px;background:light-dark(#EAF3DE,#203020);color:light-dark(#27500A,#cfe3b5);font-size:12.5px;font-weight:500}
+.beltpic>div:first-child svg{width:100%;height:auto;display:block;max-height:380px}
+.parts{display:flex;flex-direction:column;gap:8px;font-size:14px}
+.part{display:flex;align-items:center;gap:10px}
+.part b{font-weight:500}
+.led{width:22px;height:22px;border-radius:50%;flex:none;box-shadow:0 0 0 3px light-dark(#fff,#2b352e),0 0 14px currentColor;background:currentColor}
+.bz{width:22px;height:22px;flex:none}
+.bz.on{animation:bz .25s steps(2) infinite}
+@keyframes bz{50%{transform:scale(1.25)}}
+.bulle{margin-top:12px;padding:12px 14px;border-radius:16px;background:#2E5E3A;color:#fff;min-height:74px}
+.bulle .n{font-size:12px;color:#C0DD97}
+.bulle .ar{font-size:19px;font-weight:700;direction:rtl;text-align:right}
+.bulle .lat{font-size:14px;color:#EAF3DE}
+.bulle .gl{font-size:13px;color:#C0DD97}
+.bulle.vide{background:light-dark(#E4EADF,#26302a);color:var(--ink2)}
+.etat{margin:12px 0 0;padding:10px 12px;border-radius:12px;font-size:14px;background:light-dark(#EAF3DE,#203020);color:light-dark(#27500A,#cfe3b5)}
+.etat.rouge{background:#FCEBEB;color:#791F1F}
+.etat.ambre{background:#FAEEDA;color:#633806}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.act{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:start;min-height:72px;padding:10px 14px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.act b{font-size:17px}.act span{font-size:12.5px;color:var(--ink2);line-height:1.35}
+.act.rouge{border-color:#A32D2D}.act.rouge b{color:#A32D2D}
+.act.vert{border-color:var(--olive)}
+.act::after{content:"";position:absolute;inset:auto 0 0 0;height:5px;background:#A32D2D;transform-origin:left;transform:scaleX(var(--p,0))}
+[dir=rtl] .act::after{transform-origin:right}
+.act:disabled{opacity:.45;cursor:not-allowed}
+.angle{margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:14px}
+.angle input{flex:1 1 180px;accent-color:var(--olive);height:28px}
+.angle output{font-weight:700;min-width:4ch}
+.zones{margin:6px 0 0;font-size:12.5px;color:var(--ink2)}
+.reel{padding:14px;border-radius:14px;background:#FAEEDA;color:#633806;font-size:14px}
+</style>
+<section class="panel belts" aria-labelledby="c-ceintures">
+  <h2 id="c-ceintures"></h2>
+  <p class="porte" id="c-porte-ouv"></p>
+  <p class="d" id="c-ceintures-d"></p>
+  <div class="who" id="who" role="group"></div>
+  <div id="belt"></div>
+</section>
+
+<style>
+.relay{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding-top:60px}
+.relay .box{width:120px;border-radius:18px;background:#1F2A2E;color:#fff;padding:12px 8px;font-size:13px;position:relative}
+.relay .ant{position:absolute;top:-26px;left:50%;width:4px;height:28px;background:#1F2A2E;border-radius:2px}
+.relay .l{width:12px;height:12px;border-radius:50%;background:#3B6D11;display:inline-block;margin-inline-end:4px}
+.relay .l.tx{background:#C0DD97;box-shadow:0 0 10px #C0DD97}
+.relay .fl{font-size:12px;color:var(--ink2);line-height:1.35}
+.relay .rctl{display:flex;flex-direction:column;gap:8px;width:100%;max-width:160px;font-size:12px;color:var(--ink2);line-height:1.35}
+.relay .rbtn{border:2px solid var(--olive);background:var(--card);color:var(--ink);border-radius:12px;min-height:44px;padding:6px 8px;font-size:13px;font-weight:700}
+.relay .rbz{margin:0;padding:6px 8px;border-radius:10px;background:light-dark(#E4EADF,#26302a);color:var(--ink)}
+.relay .rbz.on{background:#FCEBEB;color:#791F1F;font-weight:700}
+.relay .rtel{display:flex;align-items:center;gap:6px;justify-content:center;cursor:pointer;color:var(--ink)}
+.relay .rtel input{width:18px;height:18px;flex:none;accent-color:var(--olive)}
+.wave{width:100%;height:40px}
+@media (max-width:1080px){.relay{flex-direction:row;flex-wrap:wrap;justify-content:center;padding-top:20px}.wave{width:80px}}
+</style>
+<aside class="relay" aria-label="Relay">
+  <p class="fl" id="c-lora">LoRa 433 MHz · SF9</p>
+  <svg class="wave" viewBox="0 0 120 40" aria-hidden="true"><path d="M10 20h100" stroke="#C0DD97" stroke-width="3" stroke-dasharray="6 6"><animate attributeName="stroke-dashoffset" from="12" to="0" dur=".6s" repeatCount="indefinite"/></path></svg>
+  <div class="box"><span class="ant"></span><span class="l" id="relay-led"></span><b id="c-relais"></b><br><span style="color:#C0DD97">ESP32 + RA-02</span></div>
+  <svg class="wave" viewBox="0 0 120 40" aria-hidden="true"><path d="M10 20h100" stroke="#7F77DD" stroke-width="3" stroke-dasharray="2 5"><animate attributeName="stroke-dashoffset" from="14" to="0" dur=".8s" repeatCount="indefinite"/></path></svg>
+  <p class="porte" id="c-porte-relais" style="margin:0"></p>
+  <p class="fl" id="c-bleinfo">BLE · Nordic UART<br>« Sanad-Relais »</p>
+  <div class="rctl"><button class="rbtn" data-a="relbouton" id="c-rbtn"></button><span id="c-rbtn-d"></span><p class="rbz" id="rbz" aria-live="polite"></p><span id="c-rregle"></span><label class="rtel"><input type="checkbox" id="telco" checked><span id="c-telco"></span></label></div>
+</aside>
+
+<style>
+.phonewrap{display:flex;flex-direction:column;align-items:center;gap:8px}
+.phonewrap h2{margin:0;font-size:15px;color:var(--ink2);font-weight:500}
+.phone{width:410px;max-width:100%;border-radius:44px;background:#1F2A2E;padding:10px;box-shadow:0 18px 40px rgba(20,40,25,.25)}
+.screen{height:min(800px,max(640px,calc(100vh - 110px)));border-radius:34px;overflow:hidden;background:#F4F7F2;color:#1F2A2E;display:flex;flex-direction:column;position:relative}
+@media (max-width:860px){.phone{width:100%;border-radius:30px;padding:6px}.screen{height:min(800px,calc(100dvh - 150px));min-height:620px;border-radius:26px}}
+.toast{position:absolute;inset:12px 12px auto;box-shadow:0 8px 20px rgba(0,0,0,.25);padding:12px 14px;border-radius:14px;background:#1F2A2E;color:#fff;font-size:14px;z-index:5}
+</style>
+<section class="phonewrap" aria-labelledby="c-tel">
+  <h2 id="c-tel"></h2><p class="porte" id="c-porte-tel" style="margin:0"></p>
+  <div class="phone"><div class="screen" id="screen" aria-live="polite"></div></div>
+</section>
+</main>
+
+<style>
+.logwrap{max-width:1360px;margin:0 auto;padding:0 max(3vw,14px) 18px}
+.log{background:#17201A;color:#D9E6D3;border-radius:18px;padding:12px 14px;max-height:300px;overflow:auto;font:13px/1.55 ui-monospace,Consolas,monospace}
+.log .r{display:grid;grid-template-columns:6ch 16ch minmax(0,1fr);gap:8px}
+@media (max-width:600px){.log .r{grid-template-columns:6ch minmax(0,1fr)}.log .r span:last-child{grid-column:1/-1}}
+.log .r span:last-child{overflow-wrap:anywhere}
+.log .lo{color:#C0DD97}.log .bl{color:#B9B3F2}.log .note{color:#8FA394}
+.loghead{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:6px 0 8px}
+.loghead h2{margin:0;font-size:17px}.loghead p{margin:0;font-size:13px;color:var(--ink2)}
+.loghead button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;min-height:36px;padding:0 14px;font-size:13px}
+.foot{max-width:1360px;margin:0 auto;padding:4px max(3vw,14px) 30px;font-size:13.5px;color:var(--ink2);display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px 24px}
+.foot p{margin:0}
+.flot{position:fixed;inset:auto 12px 12px;z-index:20;display:none;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:16px;background:#A32D2D;color:#fff;border:0;font-size:15px;font-weight:700;min-height:56px}
+@media (max-width:860px){.flot.on{display:flex}.brand p{font-size:12.5px}.howto{font-size:13.5px}}
+</style>
+<section class="logwrap" aria-labelledby="c-journal">
+  <div class="loghead"><div><h2 id="c-journal"></h2><p id="c-journal-d"></p></div><div style="display:flex;gap:8px"><button data-a="reinit" id="c-reinit"></button><button data-a="vider" id="c-vider"></button></div></div>
+  <div class="log" id="log" role="log"></div>
+</section>
+<footer class="foot"><p id="c-note-sim"></p><p id="c-note-voix"></p><p id="c-foot-version"></p></footer>
+<button class="flot" id="flot" data-a="tab" data-v="t"></button>
+
+<script>
+{
+// ====================================================================
+// Donnees reprises du vrai code
+// ====================================================================
+// Textes de l'appli (Textes.kt : fr, ar, tn) + anglais pour le jury
+const TXT = {"fr": {"onglet_equipe": "Équipe", "onglet_bilan": "Journée", "onglet_reglages": "Réglages", "mon_equipe": "Mon équipe", "relais_recherche": "Relais non connecté : recherche en cours", "relais_simulation": "Relais connecté (simulation, sans LoRa)", "relais_ok": "Relais connecté", "aucune_ouvriere": "Aucune ouvrière pour l'instant. Elles apparaissent dès leur premier signal.", "ouvriere": "Ouvrière %s", "ouvriere_test": "Ceinture d'essai", "etat_alerte": "En alerte", "etat_perdue": "Pas de nouvelles", "etat_penchee": "Penchée", "etat_ok": "OK", "signal_il_y_a": "signal il y a %s", "gps_sans_signal": "GPS sans signal", "batterie": "batterie %s %%", "faire_sonner": "Faire sonner", "carte": "Carte", "balise_bipe": "La balise de %s va biper", "glissade": "Glissade", "sos": "SOS", "depuis": "depuis %s", "vers": "vers le %s", "dir_0": "nord", "dir_1": "nord-est", "dir_2": "est", "dir_3": "sud-est", "dir_4": "sud", "dir_5": "sud-ouest", "dir_6": "ouest", "dir_7": "nord-ouest", "pas_boussole": "Pas de boussole : le nord est en haut", "position_ancienne": "Dernière position connue (GPS de l'ouvrière sans signal)", "position_inconnue": "Position de l'ouvrière inconnue (pas encore de signal GPS)", "attente_position": "En attente de la position du téléphone...", "jy_vais": "J'y vais", "en_route": "En route. Le bouton « Je suis arrivée » apparaîtra à moins de 30 m de l'ouvrière.", "arrivee": "Je suis arrivée (fermer l'alerte)", "sonner_ouvriere": "Faire sonner l'ouvrière", "balise_va_biper": "La balise de l'ouvrière va biper", "ouvrir_carte": "Ouvrir la carte", "alertes_en_cours": "%s alertes en cours : touchez pour changer", "bilan_titre": "Ma journée", "nb_alertes": "alertes", "annulees": "Annulées par l'ouvrière", "temps_moyen": "Temps moyen avant « J'y vais »", "minutes_penchee": "Minutes penchée au-delà de 60° (et de 30°)", "pas_bilan": "Pas encore de bilan reçu des ceintures.", "bilan_simule": "Valeurs simulées par le relais (démo), pas des mesures.", "minutes": "%s min", "reglages_titre": "Réglages", "tout_vert": "Tout doit être vert pour que l'alerte sonne téléphone verrouillé.", "v_bt_actif": "Bluetooth activé", "v_bt_autorisation": "Autorisation Bluetooth", "v_position": "Autorisation position", "v_notifications": "Notifications autorisées", "v_plein_ecran": "Alerte plein écran autorisée", "v_batterie": "Pas de mise en veille par la batterie", "v_relais": "Relais connecté", "v_position_tel": "Position du téléphone connue", "ok": "OK", "non": "Non", "corriger": "Corriger", "langue": "Langue", "tests": "Tests", "tester_alerte": "Tester l'alerte (sans relais)", "tester_explication": "Lance une fausse glissade à environ 85 m au nord-est. Verrouille le téléphone juste après pour vérifier qu'il sonne.", "placer_equipe": "Placer l'équipe simulée autour de moi", "placer_ok": "Équipe simulée placée autour de vous", "placer_erreur": "Il faut le relais connecté et la position", "placer_explication": "Pour la simulation du relais : les ouvrières simulées apparaîtront à quelques dizaines de mètres.", "suivi_titre": "Sanad : suivi de l'équipe actif", "suivi_texte": "Les alertes sonneront même téléphone verrouillé", "alerte_toucher": "Touchez pour voir la direction", "alerte_en_route": "En route vers l'ouvrière", "info_va_bien": "%s va bien : alerte annulée par elle", "info_sans_nouvelles": "%s : pas de nouvelles depuis plus de 3 min", "info_batterie": "Ceinture de %s : batterie à %s %%. À recharger.", "relais_perdu_titre": "Les alertes n'arrivent plus", "relais_perdu_texte": "Les alertes n'arrivent plus. Vérifiez le Bluetooth et le relais.", "relais_retrouve": "Liaison avec le relais rétablie", "aucune_carte": "Aucune appli de carte installée", "canal_suivi": "Suivi de l'équipe", "canal_alertes": "Alertes (glissade, SOS)", "canal_liaison": "Liaison avec le relais", "canal_infos": "Informations", "arrivee_trop_loin": "Approchez-vous à moins de 30 m pour confirmer l'arrivée (encore %s)", "fermer_sans": "Fermer sans être sur place", "choisir_raison": "Pourquoi fermer l'alerte ?", "raison_signe": "Elle m'a fait signe : ça va", "raison_fausse": "Fausse alerte, pas de chute", "raison_autre": "Quelqu'un est avec elle", "raison_gps": "Je suis sur place (GPS indisponible)", "raison_relais": "Fermée avec le bouton du relais", "annuler": "Annuler", "historique": "Alertes", "pas_historique": "Aucune alerte pour l'instant.", "h_reponse": "« J'y vais » après %s", "h_fermee": "fermée après %s", "h_distance": "à %s de l'ouvrière", "h_annulee": "annulée par l'ouvrière", "h_en_cours": "en cours", "h_test": "(test)", "mode_demo": "Mode démo", "mode_demo_explication": "Outils pour les tests et la vidéo. Inutiles pour une vraie cheffe.", "afficher": "Afficher", "masquer": "Masquer", "unite_m": "%s m", "unite_km": "%s km", "ceinture": "Ceinture %s · %s", "couleur_0": "bleu", "couleur_1": "violet", "couleur_2": "orange", "couleur_3": "rose", "couleur_4": "turquoise", "couleur_5": "jaune", "couleur_6": "marron", "couleur_7": "gris", "nb_ceintures": "%s ceintures", "relais_absent_court": "Relais absent", "relais_simulation_court": "Relais (simulation)", "attente_ceintures": "En attente", "attente_ceintures_texte": "Les ceintures apparaissent à leur premier signal", "a_surveiller": "À surveiller", "sans_nouvelles_nb": "Ceintures sans nouvelles : %s", "tout_va_bien": "Tout va bien", "tout_va_bien_texte": "Toutes les ceintures répondent", "relais_cherche_titre": "Recherche du relais", "relais_perdu_depuis": "Relais perdu depuis %s", "relais_etape_1": "Rapprochez-vous du relais", "relais_etape_2": "Vérifiez qu'il est allumé", "relais_etape_bt": "Activez le Bluetooth du téléphone", "reessayer": "Réessayer", "relais_sonne_seul": "En attendant, le relais sonne tout seul s'il reçoit une alerte.", "besoin_pause": "%s a besoin d'une pause", "vue_liste": "Liste", "vue_radar": "Radar", "etat_perdue_depuis": "Sans nouvelles depuis %s", "etat_ok_vue": "Va bien · vue il y a %s", "position_inconnue_ceinture": "%s : position inconnue", "radar_legende": "Nord en haut · marche sans internet", "alertes_nb": "%s alertes", "chute_court": "Chute", "annonce_vocale": "Annonce vocale", "il_y_a": "il y a %s", "titre_chute": "Chute", "titre_sos": "Elle demande de l'aide", "faire_sonner_ceinture": "Faire sonner sa ceinture", "suivez_le_son": "Suivez le son pour la trouver.", "appeler_190": "Appeler 190", "appeler_190_samu": "Appeler le 190 (SAMU)", "appel_impossible": "Impossible d'ouvrir le téléphone", "a_10_m_pres": "à 10 m près", "derniere_position_il_y_a": "Dernière position il y a %s", "position_inconnue_titre": "Position inconnue", "position_inconnue_texte": "Faites sonner sa ceinture et suivez le son.", "partie_il_y_a": "Partie il y a %s", "en_route_titre": "En route", "elle_est_prevenue": "Sa ceinture lui a dit que vous arrivez.", "radar_legende_route": "Nord en haut · les autres ceintures en clair", "je_suis_arrivee": "Je suis arrivée", "sonner_court": "Sonner", "fermer_court": "Fermer", "retour": "Retour", "retour_guidage": "Retour au guidage", "comment_va_t_elle": "Comment va-t-elle ?", "etat_va_bien": "Elle va bien", "etat_blessee_legere": "Un peu blessée", "etat_blessee": "Blessée : appeler le 190", "gps_se_trompe": "Le GPS vous place à %s d'elle. Ce n'est pas grave : il peut se tromper de quelques mètres.", "fermer_sans_titre": "Fermer sans y aller", "pourquoi": "Pourquoi ?", "fermer_note": "Ce choix est noté dans « Ma journée ». En cas de doute, allez la voir.", "fermer_alerte": "Fermer l'alerte", "pour_arriver": "pour arriver", "blessees": "blessée(s)", "bien_etre": "Bien-être de l'équipe", "aucune_pause": "Aucune pause à conseiller pour l'instant", "vie_privee": "Le temps passé penchée par chaque ouvrière n'est pas affiché ici. Sa ceinture le lui dit, à elle seule.", "h_arrivee": "Arrivée en %s · %s", "h_sans_y_aller": "Fermée sans y aller : %s", "etat_court_va_bien": "elle va bien", "etat_court_blessee_legere": "un peu blessée", "etat_court_blessee": "blessée", "voix_titre": "Lire les alertes à voix haute", "voix_exemple": "« Chute. Ceinture 3, orange. À 85 mètres. »", "couleurs_titre": "Couleurs des ceintures", "prete_alertes": "Prête pour les alertes", "revoir_premier": "Revoir le premier lancement", "etape_x_sur_3": "Étape %s sur 3", "pl_titre_1": "Trouver le relais", "pl_texte_1": "Allumez le relais et restez à côté. Le téléphone le trouve tout seul.", "pl_titre_2": "Sonner même quand le téléphone est verrouillé", "pl_texte_2": "Sans ce réglage, une alerte peut passer inaperçue dans votre poche.", "pl_titre_3": "Faire une alerte d'essai", "pl_texte_3": "Pour entendre la sonnerie et voir l'écran d'alerte une première fois.", "pl_etape_1": "Relais trouvé", "pl_etape_2": "Alerte sur écran verrouillé", "pl_etape_3": "Alerte d'essai", "chercher_relais": "Chercher le relais", "activer_bt": "Activer le Bluetooth", "ouvrir_reglage": "Ouvrir le réglage", "faire_essai": "Faire une alerte d'essai", "passer": "Passer", "vous": "Vous", "voix_chute": "Chute", "voix_sos": "Demande d'aide", "voix_alerte": "%s. %s.", "voix_alerte_distance": "%s. %s. À %s mètres."}, "ar": {"onglet_equipe": "الفريق", "onglet_bilan": "يومي", "onglet_reglages": "الإعدادات", "mon_equipe": "فريقي", "relais_recherche": "جهاز الربط غير متصل: جارٍ البحث", "relais_simulation": "جهاز الربط متصل (محاكاة، بدون LoRa)", "relais_ok": "جهاز الربط متصل", "aucune_ouvriere": "لا توجد عاملات حاليًا. تظهر كل عاملة عند وصول أول إشارة منها.", "ouvriere": "العاملة %s", "ouvriere_test": "حزام تجريبي", "etat_alerte": "في خطر", "etat_perdue": "لا أخبار", "etat_penchee": "منحنية", "etat_ok": "بخير", "signal_il_y_a": "آخر إشارة منذ %s", "gps_sans_signal": "GPS بلا إشارة", "batterie": "البطارية %s٪", "faire_sonner": "شغّلي الصفارة", "carte": "الخريطة", "balise_bipe": "صفارة %s ستعمل", "glissade": "انزلاق", "sos": "نجدة", "depuis": "منذ %s", "vers": "باتجاه %s", "dir_0": "الشمال", "dir_1": "الشمال الشرقي", "dir_2": "الشرق", "dir_3": "الجنوب الشرقي", "dir_4": "الجنوب", "dir_5": "الجنوب الغربي", "dir_6": "الغرب", "dir_7": "الشمال الغربي", "pas_boussole": "لا توجد بوصلة: الشمال في الأعلى", "position_ancienne": "آخر موقع معروف (GPS العاملة بلا إشارة)", "position_inconnue": "موقع العاملة غير معروف (لا توجد إشارة GPS بعد)", "attente_position": "في انتظار موقع الهاتف...", "jy_vais": "أنا قادمة", "en_route": "في الطريق. سيظهر زر «وصلت» على بعد أقل من 30 م من العاملة.", "arrivee": "وصلت (إغلاق الإنذار)", "sonner_ouvriere": "شغّلي صفارة العاملة", "balise_va_biper": "صفارة العاملة ستعمل", "ouvrir_carte": "افتحي الخريطة", "alertes_en_cours": "%s إنذارات جارية: المسي للتبديل", "bilan_titre": "يومي", "nb_alertes": "إنذارات", "annulees": "ألغتها العاملة", "temps_moyen": "متوسط الوقت قبل «أنا قادمة»", "minutes_penchee": "دقائق الانحناء فوق 60° (وفوق 30°)", "pas_bilan": "لم تصل أي حصيلة من الأحزمة بعد.", "bilan_simule": "قيم محاكاة من جهاز الربط (عرض)، وليست قياسات.", "minutes": "%s د", "reglages_titre": "الإعدادات", "tout_vert": "يجب أن يكون كل شيء أخضر حتى يرنّ الإنذار والهاتف مقفل.", "v_bt_actif": "البلوتوث مفعّل", "v_bt_autorisation": "إذن البلوتوث", "v_position": "إذن الموقع", "v_notifications": "الإشعارات مسموحة", "v_plein_ecran": "الإنذار بملء الشاشة مسموح", "v_batterie": "بدون توفير البطارية للتطبيق", "v_relais": "جهاز الربط متصل", "v_position_tel": "موقع الهاتف معروف", "ok": "نعم", "non": "لا", "corriger": "إصلاح", "langue": "اللغة", "tests": "تجارب", "tester_alerte": "تجربة الإنذار (بدون جهاز الربط)", "tester_explication": "ينشئ انزلاقًا وهميًا على بعد 85 م تقريبًا نحو الشمال الشرقي. أقفلي الهاتف مباشرة بعده للتأكد من أنه يرنّ.", "placer_equipe": "ضعي الفريق التجريبي حولي", "placer_ok": "تم وضع الفريق التجريبي حولك", "placer_erreur": "يجب أن يكون جهاز الربط متصلًا وموقع الهاتف معروفًا", "placer_explication": "لمحاكاة جهاز الربط: ستظهر العاملات التجريبيات على بعد عشرات الأمتار.", "suivi_titre": "سند: متابعة الفريق مفعّلة", "suivi_texte": "ستُسمع الإنذارات حتى والهاتف مقفل", "alerte_toucher": "المسي لرؤية الاتجاه", "alerte_en_route": "في الطريق إلى العاملة", "info_va_bien": "%s بخير: ألغت الإنذار بنفسها", "info_sans_nouvelles": "%s: لا أخبار منذ أكثر من 3 دقائق", "info_batterie": "حزام %s: البطارية %s٪. يجب شحنها.", "relais_perdu_titre": "الإنذارات لا تصل", "relais_perdu_texte": "لن تصل الإنذارات. تحققي من البلوتوث ومن جهاز الربط.", "relais_retrouve": "عاد الاتصال بجهاز الربط", "aucune_carte": "لا يوجد تطبيق خرائط", "canal_suivi": "متابعة الفريق", "canal_alertes": "الإنذارات (انزلاق، نجدة)", "canal_liaison": "الاتصال بجهاز الربط", "canal_infos": "معلومات", "arrivee_trop_loin": "اقتربي لأقل من 30 م لتأكيد الوصول (باقي %s)", "fermer_sans": "إغلاق دون الوصول إلى المكان", "choisir_raison": "لماذا تغلقين الإنذار؟", "raison_signe": "أشارت إليّ أنها بخير", "raison_fausse": "إنذار خاطئ، لم تسقط", "raison_autre": "شخص آخر معها", "raison_gps": "أنا في المكان (GPS غير متاح)", "raison_relais": "أُغلق بزر جهاز الربط", "annuler": "إلغاء", "historique": "الإنذارات", "pas_historique": "لا توجد إنذارات بعد.", "h_reponse": "«أنا قادمة» بعد %s", "h_fermee": "أُغلق بعد %s", "h_distance": "على بعد %s من العاملة", "h_annulee": "ألغته العاملة", "h_en_cours": "جارٍ", "h_test": "(تجربة)", "mode_demo": "وضع العرض", "mode_demo_explication": "أدوات للتجارب وللفيديو. لا تحتاجها رئيسة الفريق الحقيقية.", "afficher": "إظهار", "masquer": "إخفاء", "unite_m": "%s م", "unite_km": "%s كم", "ceinture": "الحزام %s · %s", "couleur_0": "الأزرق", "couleur_1": "البنفسجي", "couleur_2": "البرتقالي", "couleur_3": "الوردي", "couleur_4": "الفيروزي", "couleur_5": "الأصفر", "couleur_6": "البني", "couleur_7": "الرمادي", "nb_ceintures": "%s أحزمة", "relais_absent_court": "جهاز الربط غائب", "relais_simulation_court": "جهاز الربط (محاكاة)", "attente_ceintures": "في الانتظار", "attente_ceintures_texte": "تظهر الأحزمة عند أول إشارة", "a_surveiller": "للمتابعة", "sans_nouvelles_nb": "أحزمة بلا أخبار: %s", "tout_va_bien": "كل شيء بخير", "tout_va_bien_texte": "كل الأحزمة تجيب", "relais_cherche_titre": "البحث عن جهاز الربط", "relais_perdu_depuis": "انقطع منذ %s", "relais_etape_1": "اقتربي من جهاز الربط", "relais_etape_2": "تأكدي أنه مشغّل", "relais_etape_bt": "شغّلي البلوتوث", "reessayer": "أعيدي المحاولة", "relais_sonne_seul": "في الأثناء، يرنّ جهاز الربط وحده إذا وصله إنذار.", "besoin_pause": "%s تحتاج إلى استراحة", "vue_liste": "قائمة", "vue_radar": "رادار", "etat_perdue_depuis": "بلا أخبار منذ %s", "etat_ok_vue": "بخير · منذ %s", "position_inconnue_ceinture": "%s: الموقع غير معروف", "radar_legende": "الشمال في الأعلى · يعمل بدون إنترنت", "alertes_nb": "%s إنذارات", "chute_court": "سقوط", "annonce_vocale": "إعلان صوتي", "il_y_a": "منذ %s", "titre_chute": "سقوط", "titre_sos": "تطلب المساعدة", "faire_sonner_ceinture": "شغّلي صفارة حزامها", "suivez_le_son": "اتبعي الصوت لتجديها.", "appeler_190": "اتصلي بـ190", "appeler_190_samu": "اتصلي بالإسعاف 190", "appel_impossible": "تعذّر فتح الهاتف", "a_10_m_pres": "بفارق 10 م", "derniere_position_il_y_a": "آخر موقع منذ %s", "position_inconnue_titre": "الموقع غير معروف", "position_inconnue_texte": "شغّلي صفارة حزامها واتبعي الصوت.", "partie_il_y_a": "انطلقتِ منذ %s", "en_route_titre": "في الطريق", "elle_est_prevenue": "أخبرها حزامها أنكِ قادمة.", "radar_legende_route": "الشمال في الأعلى · الأحزمة الأخرى باهتة", "je_suis_arrivee": "وصلت", "sonner_court": "صفارة", "fermer_court": "إغلاق", "retour": "رجوع", "retour_guidage": "الرجوع إلى التوجيه", "comment_va_t_elle": "كيف حالها؟", "etat_va_bien": "هي بخير", "etat_blessee_legere": "إصابة خفيفة", "etat_blessee": "مصابة: اتصلي بـ190", "gps_se_trompe": "يضعك GPS على بعد %s منها. لا بأس: قد يخطئ ببضعة أمتار.", "fermer_sans_titre": "إغلاق دون الذهاب", "pourquoi": "لماذا؟", "fermer_note": "يُسجَّل هذا الاختيار في «يومي». إذا شككتِ، اذهبي إليها.", "fermer_alerte": "إغلاق الإنذار", "pour_arriver": "للوصول", "blessees": "مصابات", "bien_etre": "راحة الفريق", "aucune_pause": "لا توجد استراحة مقترحة الآن", "vie_privee": "لا يُعرض هنا وقت انحناء كل عاملة. حزامها يخبرها هي وحدها.", "h_arrivee": "الوصول بعد %s · %s", "h_sans_y_aller": "أُغلق دون الذهاب: %s", "etat_court_va_bien": "بخير", "etat_court_blessee_legere": "إصابة خفيفة", "etat_court_blessee": "مصابة", "voix_titre": "قراءة الإنذارات بصوت عالٍ", "voix_exemple": "«سقوط. الحزام 3، البرتقالي. على بعد 85 مترًا.»", "couleurs_titre": "ألوان الأحزمة", "prete_alertes": "جاهزة للإنذارات", "revoir_premier": "إعادة خطوات البداية", "etape_x_sur_3": "الخطوة %s من 3", "pl_titre_1": "إيجاد جهاز الربط", "pl_texte_1": "شغّلي جهاز الربط وابقي قربه. سيجده الهاتف وحده.", "pl_titre_2": "الرنين حتى والهاتف مقفل", "pl_texte_2": "بدون هذا الإعداد قد يمرّ الإنذار دون أن تنتبهي.", "pl_titre_3": "إنذار تجريبي", "pl_texte_3": "لتسمعي الرنين وتري شاشة الإنذار مرة أولى.", "pl_etape_1": "تم إيجاد جهاز الربط", "pl_etape_2": "الإنذار على الشاشة المقفلة", "pl_etape_3": "إنذار تجريبي", "chercher_relais": "البحث عن جهاز الربط", "activer_bt": "تشغيل البلوتوث", "ouvrir_reglage": "فتح الإعداد", "faire_essai": "إنذار تجريبي", "passer": "تخطّي", "vous": "أنتِ", "voix_chute": "سقوط", "voix_sos": "طلب مساعدة", "voix_alerte": "%s. %s.", "voix_alerte_distance": "%s. %s. على بعد %s مترًا."}, "tn": {"onglet_equipe": "الفريق", "onglet_bilan": "نهاري", "onglet_reglages": "الإعدادات", "bilan_titre": "نهاري", "historique": "التنبيهات", "etat_alerte": "في خطر", "etat_penchee": "مطوّلة وهي محنية", "ouvriere_test": "حزام تجربة", "relais_ok": "الريليه مربوط", "relais_perdu_titre": "التنبيهات ما عادش توصل", "raison_signe": "عملتلي إشارة: لاباس", "raison_fausse": "تنبيه غالط، ما طاحتش", "raison_autre": "فمّا شكون معاها", "nb_alertes": "تنبيهات", "ceinture": "الحزام %s · %s", "couleur_0": "الأزرق", "couleur_1": "البنفسجي", "couleur_2": "البرتقالي", "couleur_3": "الروز", "couleur_4": "الفيروزي", "couleur_5": "الأصفر", "couleur_6": "القهوي", "couleur_7": "الرمادي", "nb_ceintures": "%s حزامات", "relais_absent_court": "الريليه مش موجود", "attente_ceintures": "نستناو", "attente_ceintures_texte": "الحزامات يبانو كي يبعثو أوّل إشارة", "a_surveiller": "ردّ بالك", "sans_nouvelles_nb": "حزامات ما بعثوش: %s", "tout_va_bien": "كل شي لاباس", "tout_va_bien_texte": "الحزامات الكل تجاوب", "relais_cherche_titre": "نلوّجو على الريليه", "relais_perdu_depuis": "تقطع من %s", "relais_etape_1": "قرّب للريليه", "relais_etape_2": "شوف إذا هو مشعول", "relais_etape_bt": "شعّل البلوتوث", "reessayer": "عاود جرّب", "relais_sonne_seul": "في الأثناء، الريليه يزمّر وحدو كان جاه تنبيه.", "besoin_pause": "%s تستحق ترتاح شوية", "vue_liste": "القائمة", "vue_radar": "الرادار", "etat_perdue_depuis": "ما بعثتش من %s", "etat_ok_vue": "لاباس · من %s", "etat_ok": "لاباس", "position_inconnue_ceinture": "%s: ما نعرفوش وين", "radar_legende": "الشمال الفوق · يخدم بلاش إنترنت", "alertes_nb": "%s تنبيهات", "chute_court": "طيحة", "sos": "نجدة", "annonce_vocale": "يحكي بالصوت", "il_y_a": "من %s", "titre_chute": "طاحت!", "titre_sos": "تطلب في العاون", "jy_vais": "نمشيلها", "faire_sonner": "زمّر الحزام", "faire_sonner_ceinture": "زمّر حزامها", "suivez_le_son": "تبّع الصوت باش تلقاها.", "appeler_190": "كلّم 190", "appeler_190_samu": "كلّم الإسعاف 190", "a_10_m_pres": "بفرق 10 متر", "derniere_position_il_y_a": "آخر بلاصة من %s", "position_inconnue_titre": "ما نعرفوش وين هي", "position_inconnue_texte": "زمّر حزامها وتبّع الصوت.", "partie_il_y_a": "خرجت من %s", "en_route_titre": "في الثنية", "elle_est_prevenue": "الحزام قالها اللي إنتي جاية.", "je_suis_arrivee": "وصلت", "sonner_court": "زمّر", "fermer_court": "سكّر", "carte": "الخريطة", "retour": "رجوع", "retour_guidage": "ارجع للتوجيه", "comment_va_t_elle": "كيفاش حالتها؟", "etat_va_bien": "لاباس عليها", "etat_blessee_legere": "متجرحة شوية", "etat_blessee": "متجرحة: كلّم 190", "fermer_sans_titre": "سكّر من غير ما تمشي", "pourquoi": "علاش؟", "fermer_alerte": "سكّر التنبيه", "bien_etre": "راحة الفريق", "aucune_pause": "ما فمّاش راحة نصحو بيها توّا", "voix_titre": "اقرا التنبيهات بالصوت", "vous": "إنتي", "voix_chute": "طاحت", "voix_sos": "تطلب في العاون", "voix_alerte": "%s. %s.", "voix_alerte_distance": "%s. %s. على %s متر.", "dir_0": "الشمال", "dir_1": "الشمال والشرق", "dir_2": "الشرق", "dir_3": "الجنوب والشرق", "dir_4": "الجنوب", "dir_5": "الجنوب والغرب", "dir_6": "الغرب", "dir_7": "الشمال والغرب", "vers": "من جيهة %s", "unite_m": "%s متر"}};
+TXT.en = {
+ onglet_equipe:"Team", onglet_bilan:"My day", onglet_reglages:"Settings", relais_ok:"Relay connected",
+ relais_simulation_court:"Relay (simulation)", relais_absent_court:"No relay", nb_ceintures:"%s belts",
+ tout_va_bien:"All good", tout_va_bien_texte:"All belts are responding", a_surveiller:"Keep an eye",
+ sans_nouvelles_nb:"Belts with no news: %s", besoin_pause:"%s needs a break", vue_liste:"List", vue_radar:"Radar",
+ ceinture:"Belt %s · %s", couleur_0:"blue", couleur_1:"purple", couleur_2:"orange", couleur_3:"pink",
+ couleur_4:"turquoise", couleur_5:"yellow", couleur_6:"brown", couleur_7:"grey",
+ etat_ok_vue:"Doing fine · seen %s ago", etat_penchee:"Bent over too long", etat_alerte:"Alert",
+ etat_perdue_depuis:"No news for %s", radar_legende:"North at the top · works without internet",
+ alertes_nb:"%s alerts", annonce_vocale:"Voice announcement", il_y_a:"%s ago", titre_chute:"Fall",
+ titre_sos:"She is asking for help", vers:"to the %s", dir_0:"north", dir_1:"north-east", dir_2:"east",
+ dir_3:"south-east", dir_4:"south", dir_5:"south-west", dir_6:"west", dir_7:"north-west", a_10_m_pres:"within 10 m",
+ jy_vais:"I'm going", faire_sonner:"Ring", faire_sonner_ceinture:"Ring her belt", suivez_le_son:"Follow the sound to find her.",
+ appeler_190:"Call 190", appeler_190_samu:"Call 190 (ambulance)", position_inconnue_titre:"Position unknown",
+ position_inconnue_texte:"Ring her belt and follow the sound.", derniere_position_il_y_a:"Last position %s ago",
+ partie_il_y_a:"Left %s ago", en_route_titre:"On my way", elle_est_prevenue:"Her belt told her you are coming.",
+ radar_legende_route:"North at the top · other belts faded", je_suis_arrivee:"I've arrived",
+ arrivee_trop_loin:"Get within 30 m to confirm arrival (%s left)", sonner_court:"Ring", carte:"Map", fermer_court:"Close",
+ comment_va_t_elle:"How is she?", etat_va_bien:"She is fine", etat_blessee_legere:"Slightly hurt",
+ etat_blessee:"Hurt: call 190", gps_se_trompe:"The GPS puts you %s from her. That's fine: it can be off by a few metres.",
+ fermer_sans_titre:"Close without going", pourquoi:"Why?", raison_signe:"She waved to me: she's OK",
+ raison_fausse:"False alarm, no fall", raison_autre:"Someone is with her", raison_relais:"Closed with the relay button",
+ fermer_note:"This choice is recorded in “My day”. If in doubt, go and see her.", fermer_alerte:"Close the alert",
+ retour_guidage:"Back to guidance", bilan_titre:"My day", historique:"Alerts", pas_historique:"No alerts yet.",
+ h_reponse:"“I'm going” after %s", h_arrivee:"Arrived in %s · %s", h_sans_y_aller:"Closed without going: %s",
+ h_annulee:"cancelled by the worker", h_en_cours:"ongoing", etat_court_va_bien:"she is fine",
+ etat_court_blessee_legere:"slightly hurt", etat_court_blessee:"hurt", info_va_bien:"%s is fine: she cancelled the alert",
+ voix_chute:"Fall", voix_sos:"Help request", voix_alerte:"%s. %s.", voix_alerte_distance:"%s. %s. %s metres away.",
+ unite_m:"%s m", vous:"You", langue:"Language", voix_titre:"Read alerts aloud", reglages_titre:"Settings",
+ sos:"SOS", chute_court:"Fall", aucune_pause:"No break to suggest right now", bien_etre:"Team well-being",
+ vie_privee:"Time spent bent over is not shown here for each worker. Her belt tells her, and only her.",
+ nb_alertes:"alerts", annulees:"Cancelled by the worker", temps_moyen:"Average time before “I'm going”",
+ minutes:"%s min", ok:"On", attente_ceintures:"Waiting", attente_ceintures_texte:"Belts appear with their first signal",
+ balise_va_biper:"The worker's beacon will beep", balise_bipe:"%s will beep", retour:"Back", pour_arriver:"to arrive", blessees:"injured", h_fermee:"closed after %s",
+ position_ancienne:"Last known position (worker's GPS without signal)", couleurs_titre:"Belt colours", relais_cherche_titre:"Looking for the relay",
+ relais_perdu_titre:"Alerts are no longer arriving", relais_perdu_depuis:"Relay lost for %s", relais_etape_1:"Move closer to the relay",
+ relais_etape_2:"Check that it is switched on", reessayer:"Try again", relais_sonne_seul:"Meanwhile, the relay rings by itself if it receives an alert.",
+ position_inconnue_ceinture:"%s: position unknown", attente_position:"Waiting for the phone's position...", aucune_ouvriere:"No workers yet. They appear with their first signal.", voix_exemple:"“Fall. Belt 3, orange. 85 metres away.”", non:"Off", alerte_en_route:"On the way to the worker"
+};
+// Secondes (absent de Textes.kt)
+const SEC = {en:"%s s", fr:"%s s", ar:"%s ث", tn:"%s ث"};
+
+// Phrases de la ceinture : textes des enregistrements (voix/00xx.mp3, d'apres le nom de chaque fichier). Ecriture arabe : a faire relire.
+const VOIX = {
+ 1:{lat:"Sbe7 el khir", ar:"صباح الخير", en:"Good morning", fr:"Bonjour"},
+ 2:{lat:"Ekef mestwiya, enzel 3al bouton", ar:"اقف مستوية، انزل على البوتون", en:"Stand up straight, press the button", fr:"Tiens-toi droite, appuie sur le bouton"},
+ 3:{lat:"Tabbes 9oddem kif ma tekhdem w enzel 3al bouton", ar:"طبّس قدّام كيف ما تخدم وانزل على البوتون", en:"Bend forward as you do at work, and press the button", fr:"Penche-toi en avant comme quand tu travailles, et appuie sur le bouton"},
+ 4:{lat:"Ma tet7arrakch, 3awed", ar:"ما تتحرّكش، عاود", en:"Don't move, try again", fr:"Ne bouge pas, recommence"},
+ 5:{lat:"Tabbes akther chwaya", ar:"طبّس أكثر شوية", en:"Bend a little more", fr:"Penche-toi un peu plus"},
+ 6:{lat:"Behi, Sanad 7adher", ar:"باهي، سند حاضر", en:"Good, Sanad is ready", fr:"Bien, Sanad est prêt"},
+ 7:{lat:"9oum chwaya w estwi dhahrek", ar:"قوم شوية واستوي ظهرك", en:"Stand up a little and straighten your back", fr:"Relève-toi un peu et redresse ton dos"},
+ 8:{lat:"Baddel el 9a3da w 9oum chwaya ken tnajjem", ar:"بدّل القعدة وقوم شوية كان تنجّم", en:"Change position and stand up a little if you can", fr:"Change de position et relève-toi un peu si tu peux"},
+ 9:{lat:"Ki thez 7aja, khalliha 9riba l bdenek", ar:"كي تهز حاجة، خلّيها قريبة لبدنك", en:"When you carry something, keep it close to your body", fr:"Quand tu portes quelque chose, garde-le près du corps"},
+ 10:{lat:"Sa77it, hakka dhahrek merta7", ar:"صحّيت، هكّا ظهرك مرتاح", en:"Well done, your back is resting like that", fr:"Bravo, comme ça ton dos se repose"},
+ 11:{lat:"T3ebt barcha, erta7 chwaya w ochrob el ma", ar:"تعبت برشا، ارتاح شوية واشرب الما", en:"You've worked hard, rest a little and drink water", fr:"Tu t'es beaucoup fatiguée, repose-toi un peu et bois de l'eau"},
+ 12:{lat:"Labes 3lik? Ken labes, enzel 3al bouton", ar:"لاباس عليك؟ كان لاباس، انزل على البوتون", en:"Are you OK? If you're OK, press the button", fr:"Ça va ? Si ça va, appuie sur le bouton"},
+ 13:{lat:"7amdoullah, labes", ar:"حمد الله، لاباس", en:"Thank God, you're OK", fr:"Dieu merci, ça va"},
+ 14:{lat:"Ma tkhafch, 3ayatna lel chef, ahou jey", ar:"ما تخافش، عيّطنا للشاف، أهو جاي", en:"Don't be afraid, we called the team leader, he's coming", fr:"N'aie pas peur, on a appelé le chef, il arrive"},
+ 23:{lat:"Fi sbe7, ethni rkeybek akther men dhahrek", ar:"في الصباح، اثني ركيبك أكثر من ظهرك", en:"In the morning, bend your knees more than your back", fr:"Le matin, plie les genoux plus que le dos"},
+};
+
+// Textes de la page autour de l'appli (darija : a faire relire)
+const C = {
+ en:{sous:"Working prototype: a worker's belt detects a fall, sends the alert over LoRa to a relay, which passes it by Bluetooth to the team leader's app. Everything below runs in your browser.",
+  howto:"Try it: on belt 3, press Fall and do not answer for 20 s. The leader's phone rings. Tap “I'm going”, ring her belt, walk to her on the radar, then close the alert.",
+  ceintures:"Virtual belts", ceintures_d:"Three workers in the olive grove. Each belt runs the same logic as the ESP32 firmware (demo timings).",
+  led:"RGB LED", buzzer:"Buzzer", hp:"Speaker (darija)", silence:"Speaker: silent",
+  etat_surv:"Monitoring posture and slips.", etat_question:"Asked “Are you OK?”. No answer → alert to the leader in %s s.",
+  etat_alerte:"Fall alert sent (N=%s), repeated every 10 s until the leader answers.", etat_sos:"SOS sent (N=%s), repeated every 10 s until the leader answers.",
+  etat_vue:"The leader answered “I'm going”: the alert stops repeating.", etat_bip:"The leader is ringing this belt (10 s).",
+  etat_penchee:"Bent beyond the time limit: the next life signal reports PENCHEE.",
+  b_chute:"Fall", b_chute_d:"Slip passing the 3 tests: fast descent, impact > 2 g, lying > 60°",
+  b_sos:"SOS", b_sos_d:"Hold 3 s, like the real button", b_sos_tenir:"Keep holding…",
+  b_bouton:"Short press", b_bouton_d:"Answers “I'm OK” or cancels the alert",
+  b_penchee:"Stay bent (45°)", b_debout:"Stand up", b_postd:"Posture advice after the time limit",
+  angle:"Trunk angle", zones:"Under 20° green · 20–60° orange (limit 20 s at 20°, 11 s at 45°) · over 60° red (3 s). Demo timings.",
+  reel3:"Belt 3 is now the real one: its messages come from the connected relay.",
+  relais:"Relay", tel:"Team leader's phone",
+  journal:"Radio log", journal_d:"The exact text messages exchanged by the real firmware, relay and app.", vider:"Clear", reinit:"Restart demo",
+  ble:"Connect the real relay", ble_on:"Real relay connected", ble_non:"Web Bluetooth is not available in this view. It works in Chrome or Edge (computer or Android) when this page is opened directly over https, for example from the project's GitHub Pages.", ble_err:"Connection to the relay failed: %s",
+  son_on:"Sound on", son_off:"Sound off", tab_c:"Belts", tab_t:"Leader app", tab_j:"Radio log",
+  flot:"Alert on the leader's phone", voir:"Open",
+  marche:"Demo: your GPS position moves toward her, a little faster than walking.", appel:"In the real app this button dials 190.",
+  note_sim:"Simulated here: sensor readings, GPS positions around a fixed point, and the radio link. Taken from the real code: messages, demo timings, darija phrases, app screens and texts.",
+  note_voix:"Voice: the real belt plays recorded MP3 files from its SD card. Here the phrase is shown, and read by your browser's Arabic voice if it has one.",
+  vers_tel:"phone", vers_ceint:"belt", vers_relais:"relay", note_recu:"stays between relay and phone", ignoree:"repeat of a closed alert: ignored by the relay"},
+ fr:{sous:"Prototype fonctionnel : la ceinture de l'ouvrière détecte une chute et envoie l'alerte par LoRa à un relais, qui la transmet en Bluetooth à l'appli de la cheffe. Tout tourne dans votre navigateur.",
+  howto:"Essayez : sur la ceinture 3, appuyez sur Chute et ne répondez pas pendant 20 s. Le téléphone de la cheffe sonne. Touchez « J'y vais », faites sonner sa ceinture, rejoignez-la sur le radar, puis fermez l'alerte.",
+  ceintures:"Ceintures virtuelles", ceintures_d:"Trois ouvrières dans l'oliveraie. Chaque ceinture suit la même logique que le firmware ESP32 (durées du mode démo).",
+  led:"LED RVB", buzzer:"Buzzer", hp:"Haut-parleur (darija)", silence:"Haut-parleur : silence",
+  etat_surv:"Surveillance de la posture et des glissades.", etat_question:"Question « Labes 3lik ? ». Sans réponse : alerte à la cheffe dans %s s.",
+  etat_alerte:"Alerte chute envoyée (N=%s), répétée toutes les 10 s jusqu'à la réponse de la cheffe.", etat_sos:"SOS envoyé (N=%s), répété toutes les 10 s jusqu'à la réponse de la cheffe.",
+  etat_vue:"La cheffe a répondu « J'y vais » : l'alerte n'est plus répétée.", etat_bip:"La cheffe fait sonner cette ceinture (10 s).",
+  etat_penchee:"Penchée au-delà de la limite : le prochain signal de vie indique PENCHEE.",
+  b_chute:"Chute", b_chute_d:"Glissade qui passe les 3 critères : descente rapide, choc > 2 g, couchée > 60°",
+  b_sos:"SOS", b_sos_d:"Appui de 3 s, comme le vrai bouton", b_sos_tenir:"Continuez d'appuyer…",
+  b_bouton:"Appui court", b_bouton_d:"Répond « ça va » ou annule l'alerte",
+  b_penchee:"Rester penchée (45°)", b_debout:"Se relever", b_postd:"Conseil de posture après la limite",
+  angle:"Angle du tronc", zones:"Moins de 20° vert · 20 à 60° orange (limite 20 s à 20°, 11 s à 45°) · plus de 60° rouge (3 s). Durées du mode démo.",
+  reel3:"La ceinture 3 est maintenant la vraie : ses messages viennent du relais connecté.",
+  relais:"Relais", tel:"Téléphone de la cheffe",
+  journal:"Journal radio", journal_d:"Les messages texte exacts échangés par le vrai firmware, le relais et l'appli.", vider:"Effacer", reinit:"Recommencer",
+  ble:"Connecter le vrai relais", ble_on:"Vrai relais connecté", ble_non:"Le Web Bluetooth n'est pas disponible dans cette vue. Il marche dans Chrome ou Edge (ordinateur ou Android) quand la page est ouverte directement en https, par exemple depuis le GitHub Pages du projet.", ble_err:"Échec de la connexion au relais : %s",
+  son_on:"Son activé", son_off:"Son coupé", tab_c:"Ceintures", tab_t:"Appli cheffe", tab_j:"Journal radio",
+  flot:"Alerte sur le téléphone de la cheffe", voir:"Voir",
+  marche:"Démo : votre position GPS avance vers elle, un peu plus vite qu'à pied.", appel:"Dans la vraie appli, ce bouton appelle le 190.",
+  note_sim:"Simulé ici : les mesures du capteur, les positions GPS autour d'un point fixe et la liaison radio. Repris du vrai code : messages, durées du mode démo, phrases en darija, écrans et textes de l'appli.",
+  note_voix:"Voix : la vraie ceinture joue des MP3 enregistrés sur sa carte SD. Ici la phrase est affichée, et lue par la voix arabe du navigateur s'il en a une.",
+  vers_tel:"téléphone", vers_ceint:"ceinture", vers_relais:"relais", note_recu:"reste entre le relais et le téléphone", ignoree:"répétition d'une alerte fermée : ignorée par le relais"},
+ ar:{sous:"نموذج عملي: يكشف حزام العاملة السقوط ويرسل الإنذار عبر LoRa إلى جهاز ربط، ينقله بالبلوتوث إلى تطبيق رئيسة الفريق. كل شيء يعمل في متصفحك.",
+  howto:"جرّبي: على الحزام 3 اضغطي «سقوط» ولا تجيبي طوال 20 ثانية. يرنّ هاتف رئيسة الفريق. المسي «أنا قادمة»، شغّلي صفارة حزامها، اتبعي الرادار، ثم أغلقي الإنذار.",
+  ceintures:"أحزمة افتراضية", ceintures_d:"ثلاث عاملات في غابة الزيتون. كل حزام يتبع منطق برنامج ESP32 نفسه (مدد وضع العرض).",
+  led:"ضوء RGB", buzzer:"الصفارة", hp:"مكبّر الصوت (بالدارجة)", silence:"مكبّر الصوت: صامت",
+  etat_surv:"مراقبة الوضعية والانزلاق.", etat_question:"سؤال «لاباس عليك؟». بدون جواب: إنذار لرئيسة الفريق بعد %s ث.",
+  etat_alerte:"أُرسل إنذار السقوط (N=%s)، يتكرر كل 10 ث حتى ترد رئيسة الفريق.", etat_sos:"أُرسل طلب النجدة (N=%s)، يتكرر كل 10 ث حتى ترد رئيسة الفريق.",
+  etat_vue:"ردّت رئيسة الفريق «أنا قادمة»: توقف تكرار الإنذار.", etat_bip:"رئيسة الفريق تشغّل صفارة هذا الحزام (10 ث).",
+  etat_penchee:"انحناء فوق الحد: إشارة الحياة القادمة ترسل PENCHEE.",
+  b_chute:"سقوط", b_chute_d:"انزلاق يستوفي المعايير الثلاثة: نزول سريع، صدمة > 2g، استلقاء > 60°",
+  b_sos:"نجدة", b_sos_d:"ضغطة 3 ثوانٍ مثل الزر الحقيقي", b_sos_tenir:"واصلي الضغط…",
+  b_bouton:"ضغطة قصيرة", b_bouton_d:"تجيب «لاباس» أو تلغي الإنذار",
+  b_penchee:"البقاء منحنية (45°)", b_debout:"الوقوف", b_postd:"نصيحة الوضعية بعد الحد",
+  angle:"زاوية الجذع", zones:"أقل من 20° أخضر · 20 إلى 60° برتقالي (الحد 20 ث عند 20°، 11 ث عند 45°) · فوق 60° أحمر (3 ث). مدد وضع العرض.",
+  reel3:"الحزام 3 الآن هو الحقيقي: رسائله تأتي من جهاز الربط المتصل.",
+  relais:"جهاز الربط", tel:"هاتف رئيسة الفريق",
+  journal:"سجلّ الراديو", journal_d:"الرسائل النصية نفسها التي يتبادلها البرنامج الحقيقي وجهاز الربط والتطبيق.", vider:"مسح", reinit:"إعادة العرض",
+  ble:"ربط جهاز الربط الحقيقي", ble_on:"جهاز الربط الحقيقي متصل", ble_non:"البلوتوث عبر الويب غير متاح في هذا العرض. يعمل في Chrome أو Edge (حاسوب أو أندرويد) عند فتح الصفحة مباشرة عبر https، مثلًا من GitHub Pages الخاص بالمشروع.", ble_err:"فشل الاتصال بجهاز الربط: %s",
+  son_on:"الصوت مفعّل", son_off:"الصوت مقطوع", tab_c:"الأحزمة", tab_t:"تطبيق الرئيسة", tab_j:"سجلّ الراديو",
+  flot:"إنذار على هاتف رئيسة الفريق", voir:"عرض",
+  marche:"عرض: موقعك يقترب منها أسرع قليلًا من المشي.", appel:"في التطبيق الحقيقي يتصل هذا الزر بالرقم 190.",
+  note_sim:"محاكاة هنا: قياسات المستشعر، مواقع GPS حول نقطة ثابتة، والاتصال اللاسلكي. مأخوذ من الكود الحقيقي: الرسائل، مدد وضع العرض، الجمل بالدارجة، شاشات التطبيق ونصوصه.",
+  note_voix:"الصوت: الحزام الحقيقي يشغّل ملفات MP3 مسجلة على بطاقة SD. هنا تُعرض الجملة وتقرؤها الصوت العربي للمتصفح إن وُجد.",
+  vers_tel:"الهاتف", vers_ceint:"الحزام", vers_relais:"جهاز الربط", note_recu:"يبقى بين جهاز الربط والهاتف", ignoree:"تكرار لإنذار مغلق: يتجاهله جهاز الربط"},
+ tn:{sous:"نموذج يخدم: حزام الخدّامة يحسّ بالطيحة ويبعث التنبيه بالـLoRa للريليه، والريليه يبعثو بالبلوتوث لتطبيق الشافة. كل شي يدور في المتصفح متاعك.",
+  howto:"جرّب: في الحزام 3 اضغط «طيحة» وما تجاوبش 20 ثانية. تليفون الشافة يزمّر. اضغط «نمشيلها»، زمّر حزامها، تبّع الرادار، وبعد سكّر التنبيه.",
+  ceintures:"حزامات افتراضية", ceintures_d:"ثلاثة خدّامات في الزيتون. كل حزام يخدم كيف البرنامج متاع ESP32 (أوقات الديمو).",
+  led:"الضوء", buzzer:"الزمّارة", hp:"البافل (بالدارجة)", silence:"البافل: ساكت",
+  etat_surv:"يراقب القعدة والطيحات.", etat_question:"سألها «لاباس عليك؟». كان ما جاوبتش: تنبيه للشافة بعد %s ث.",
+  etat_alerte:"تبعث تنبيه الطيحة (N=%s)، يتعاود كل 10 ث حتى تجاوب الشافة.", etat_sos:"تبعث طلب النجدة (N=%s)، يتعاود كل 10 ث حتى تجاوب الشافة.",
+  etat_vue:"الشافة جاوبت «نمشيلها»: التنبيه ما عادش يتعاود.", etat_bip:"الشافة تزمّر في الحزام هذا (10 ث).",
+  etat_penchee:"طوّلت وهي محنية: الإشارة الجاية تبعث PENCHEE.",
+  b_chute:"طيحة", b_chute_d:"زلقة تعدّي الشروط الثلاثة: هبطة فيسع، ضربة > 2g، مرمية > 60°",
+  b_sos:"نجدة", b_sos_d:"اضغط 3 ثواني كيف البوتون الحقيقي", b_sos_tenir:"زيد اضغط…",
+  b_bouton:"ضغطة قصيرة", b_bouton_d:"تجاوب «لاباس» ولا تبطّل التنبيه",
+  b_penchee:"تبقى محنية (45°)", b_debout:"توقف", b_postd:"نصيحة القعدة بعد الحد",
+  angle:"زاوية الظهر", zones:"تحت 20° أخضر · من 20 لـ60° برتقالي (الحد 20 ث في 20°، 11 ث في 45°) · فوق 60° أحمر (3 ث). أوقات الديمو.",
+  reel3:"الحزام 3 توّا هو الحقيقي: الرسائل متاعو جاية من الريليه المربوط.",
+  relais:"الريليه", tel:"تليفون الشافة",
+  journal:"سجلّ الراديو", journal_d:"نفس الرسائل اللي يتبادلوها البرنامج الحقيقي والريليه والتطبيق.", vider:"امسح", reinit:"عاود من الأول",
+  ble:"اربط الريليه الحقيقي", ble_on:"الريليه الحقيقي مربوط", ble_non:"البلوتوث متاع الويب ما يخدمش هنا. يخدم في Chrome ولا Edge (كمبيوتر ولا أندرويد) كي تتحل الصفحة مباشرة بـhttps، مثلًا من GitHub Pages متاع المشروع.", ble_err:"ما نجّمناش نربطو الريليه: %s",
+  son_on:"الصوت شاعل", son_off:"الصوت مطفي", tab_c:"الحزامات", tab_t:"تطبيق الشافة", tab_j:"سجلّ الراديو",
+  flot:"تنبيه في تليفون الشافة", voir:"شوف",
+  marche:"ديمو: البلاصة متاعك تقرب ليها أفيسع شوية من المشي.", appel:"في التطبيق الحقيقي، البوتون هذا يكلّم 190.",
+  note_sim:"محاكاة هنا: قياسات الكابتور، بلايص GPS حول نقطة ثابتة، والربط بالراديو. مأخوذ من الكود الحقيقي: الرسائل، أوقات الديمو، الجمل بالدارجة، شاشات التطبيق ونصوصو.",
+  note_voix:"الصوت: الحزام الحقيقي يقرا ملفات MP3 مسجّلة في كارطة SD. هنا الجملة تتكتب، ويقراها الصوت العربي متاع المتصفح كان موجود.",
+  vers_tel:"التليفون", vers_ceint:"الحزام", vers_relais:"الريليه", note_recu:"يبقى بين الريليه والتليفون", ignoree:"تعاود متاع تنبيه مسكّر: الريليه ما يعملوش"}
+};
+
+// Textes ajoutes le 08/12 : exosuit, composants, son (arabe et darija a faire relire)
+Object.assign(C.en, {vue_proto:"Current prototype", vue_final:"Final product (planned)", porte_ouv:"Worn by each worker", porte_cheffe:"Carried by the team leader",
+ son_c:"Belt sound", son_t:"Phone sound", oui:"on", non:"off",
+ leg_A:"Box at T1–T2: ESP32, MPU6050, LoRa RA-02, GPS NEO-6M, DFPlayer, buzzer, LED", leg_A2:"Small box at T1–T2: posture MPU6050",
+ leg_B:"Speaker on the shoulder, close to the ear", leg_C:"Button on the side of the belt, at the hip: a forward fall does not press it", leg_D:"Latex bands in a V, cord over a pulley to the thighs",
+ leg_E:"Lumbar belt (posture corrector)", leg_F:"Thigh straps", leg_G:"Main box at the waist: ESP32, 2nd MPU6050 for falls, LoRa, GPS, DFPlayer, battery",
+ leg_I:"Servo lock at the pelvis: designed in SolidWorks, not built",
+ note_proto:"Built today. One MPU6050 at T1–T2 measures posture and detects falls. The fall thresholds come from studies with a waist sensor: still to be validated at T1–T2.",
+ note_final:"Planned, not built. The heavy parts move to the waist, off the back that Sanad protects, next to the lock and a 2nd MPU6050 for falls (waist position as in Bourke 2010, Özdemir 2016).",
+ composants:"Live components", hp_court:"Speaker", bouton_court:"Button", verrou:"Servo lock",
+ k_angle:"trunk %s°", k_chute:"fall: 3 criteria met", k_mpu2:"watches for falls", k_tx:"sending %s", k_ecoute:"listening", k_fix:"FIX=1 · %s, %s",
+ k_lecture:"playing %s", k_parle:"speaking", k_silence:"silent", k_sonne:"ringing", k_eteint:"off",
+ k_led0:"green: posture OK", k_led1:"orange: bent", k_led2:"red: very bent", k_led3:"blinking red: alert",
+ k_court:"short press", k_long:"long press: SOS", k_tenir:"held %s s", k_ferme:"locked (over 20°)", k_ouvert:"open (under 12°)", k_libere:"released (alert)", k_cao:"CAD only",
+ loc_t1:"T1–T2", loc_taille:"waist", loc_epaule:"shoulder", loc_cote:"side (hip)", loc_bassin:"pelvis"});
+Object.assign(C.fr, {vue_proto:"Prototype actuel", vue_final:"Produit final (prévu)", porte_ouv:"Portée par chaque ouvrière", porte_cheffe:"Porté par la cheffe",
+ son_c:"Son ceinture", son_t:"Son téléphone", oui:"oui", non:"non",
+ leg_A:"Boîtier en T1-T2 : ESP32, MPU6050, LoRa RA-02, GPS NEO-6M, DFPlayer, buzzer, LED", leg_A2:"Petit boîtier en T1-T2 : MPU6050 de posture",
+ leg_B:"Haut-parleur sur l'épaule, près de l'oreille", leg_C:"Bouton sur le côté de la ceinture, à la hanche : une chute en avant ne l'appuie pas", leg_D:"Bandes latex en V, cordelette sur une poulie vers les cuisses",
+ leg_E:"Ceinture lombaire (correcteur de posture)", leg_F:"Sangles de cuisses", leg_G:"Boîtier principal à la taille : ESP32, 2e MPU6050 pour la chute, LoRa, GPS, DFPlayer, batterie",
+ leg_I:"Verrou à servo au bassin : conçu sous SolidWorks, non fabriqué",
+ note_proto:"Construit aujourd'hui. Un seul MPU6050 en T1-T2 mesure la posture et détecte la chute. Les seuils de chute viennent d'études avec un capteur à la taille : à valider en T1-T2.",
+ note_final:"Prévu, pas construit. Les pièces lourdes passent à la taille, hors du dos que Sanad protège, à côté du verrou et d'un 2e MPU6050 pour la chute (position à la taille comme Bourke 2010, Özdemir 2016).",
+ composants:"Composants en direct", hp_court:"Haut-parleur", bouton_court:"Bouton", verrou:"Verrou à servo",
+ k_angle:"tronc %s°", k_chute:"chute : 3 critères validés", k_mpu2:"surveille les chutes", k_tx:"envoi %s", k_ecoute:"en écoute", k_fix:"FIX=1 · %s, %s",
+ k_lecture:"lecture %s", k_parle:"parle", k_silence:"silence", k_sonne:"sonne", k_eteint:"éteint",
+ k_led0:"vert : posture OK", k_led1:"orange : penchée", k_led2:"rouge : très penchée", k_led3:"rouge clignotant : alerte",
+ k_court:"appui court", k_long:"appui long : SOS", k_tenir:"tenu %s s", k_ferme:"fermé (au-delà de 20°)", k_ouvert:"ouvert (sous 12°)", k_libere:"libéré (alerte)", k_cao:"CAO seulement",
+ loc_t1:"T1-T2", loc_taille:"taille", loc_epaule:"épaule", loc_cote:"côté (hanche)", loc_bassin:"bassin"});
+Object.assign(C.ar, {vue_proto:"النموذج الحالي", vue_final:"المنتج النهائي (مخطط)", porte_ouv:"تلبسه كل عاملة", porte_cheffe:"تحمله رئيسة الفريق",
+ son_c:"صوت الحزام", son_t:"صوت الهاتف", oui:"مفعّل", non:"مقطوع",
+ leg_A:"علبة بين T1 وT2: ESP32، MPU6050، LoRa RA-02، GPS NEO-6M، DFPlayer، صفارة، ضوء", leg_A2:"علبة صغيرة بين T1 وT2: MPU6050 للوضعية",
+ leg_B:"مكبّر صوت على الكتف قرب الأذن", leg_C:"زر على جانب الحزام عند الورك: السقوط إلى الأمام لا يضغطه", leg_D:"شريطان مطاطيان على شكل V، وحبل على بكرة نحو الفخذين",
+ leg_E:"حزام قطني (مصحّح الوضعية)", leg_F:"أحزمة الفخذين", leg_G:"العلبة الرئيسية عند الخصر: ESP32، MPU6050 ثانٍ للسقوط، LoRa، GPS، DFPlayer، بطارية",
+ leg_I:"قفل بمحرّك سيرفو عند الحوض: مصمَّم على SolidWorks، غير مصنوع",
+ note_proto:"مصنوع اليوم. مستشعر MPU6050 واحد بين T1 وT2 يقيس الوضعية ويكشف السقوط. عتبات السقوط مأخوذة من دراسات بمستشعر عند الخصر: يجب التحقق منها في T1-T2.",
+ note_final:"مخطط وغير مصنوع. تنتقل القطع الثقيلة إلى الخصر بعيدًا عن الظهر الذي يحميه سند، قرب القفل وMPU6050 ثانٍ للسقوط (الخصر كما في Bourke 2010 وÖzdemir 2016).",
+ composants:"المكوّنات مباشرة", hp_court:"مكبّر الصوت", bouton_court:"الزر", verrou:"قفل السيرفو",
+ k_angle:"الجذع %s°", k_chute:"سقوط: المعايير الثلاثة محققة", k_mpu2:"يراقب السقوط", k_tx:"إرسال %s", k_ecoute:"في الاستماع", k_fix:"FIX=1 · %s، %s",
+ k_lecture:"تشغيل %s", k_parle:"يتكلم", k_silence:"صامت", k_sonne:"يرنّ", k_eteint:"مطفأ",
+ k_led0:"أخضر: وضعية سليمة", k_led1:"برتقالي: منحنية", k_led2:"أحمر: منحنية جدًا", k_led3:"أحمر وامض: إنذار",
+ k_court:"ضغطة قصيرة", k_long:"ضغطة طويلة: نجدة", k_tenir:"مضغوط %s ث", k_ferme:"مغلق (فوق 20°)", k_ouvert:"مفتوح (تحت 12°)", k_libere:"محرَّر (إنذار)", k_cao:"تصميم فقط",
+ loc_t1:"T1-T2", loc_taille:"الخصر", loc_epaule:"الكتف", loc_cote:"الجانب (الورك)", loc_bassin:"الحوض"});
+Object.assign(C.tn, {vue_proto:"النموذج اللي عندنا توّا", vue_final:"المنتوج النهائي (مخطّط)", porte_ouv:"تلبسو كل خدّامة", porte_cheffe:"تهزّو الشافة",
+ son_c:"صوت الحزام", son_t:"صوت التليفون", oui:"شاعل", non:"مطفي",
+ leg_A:"علبة بين T1 وT2: ESP32، MPU6050، LoRa RA-02، GPS NEO-6M، DFPlayer، زمّارة، ضوء", leg_A2:"علبة صغيرة بين T1 وT2: MPU6050 متاع القعدة",
+ leg_B:"البافل على الكتف قريب للودن", leg_C:"البوتون على جنب الحزام حذا الورك: الطيحة لقدّام ما تضغطوش", leg_D:"زوز شرايط كاوتشو في شكل V، وخيط على بكرة للفخاذ",
+ leg_E:"حزام الظهر (مصلّح القعدة)", leg_F:"شرايط الفخاذ", leg_G:"العلبة الكبيرة في الوسط: ESP32، MPU6050 ثاني للطيحة، LoRa، GPS، DFPlayer، باتري",
+ leg_I:"قفل بسيرفو في الحوض: مصمّم على SolidWorks، مازال ما تصنعش",
+ note_proto:"مصنوع توّا. MPU6050 واحد بين T1 وT2 يقيس القعدة ويحسّ بالطيحة. حدود الطيحة جاية من دراسات فيها الكابتور في الوسط: لازم نثبّتوها في T1-T2.",
+ note_final:"مخطّط ومازال ما تصنعش. القطع الثقال يهبطو للوسط، بعيد على الظهر اللي سند يحميه، حذا القفل وMPU6050 ثاني للطيحة (الوسط كيف Bourke 2010 وÖzdemir 2016).",
+ composants:"القطع وقتلي تخدم", hp_court:"البافل", bouton_court:"البوتون", verrou:"قفل السيرفو",
+ k_angle:"الظهر %s°", k_chute:"طيحة: الشروط الثلاثة صحاح", k_mpu2:"يراقب الطيحات", k_tx:"يبعث %s", k_ecoute:"يسمع", k_fix:"FIX=1 · %s، %s",
+ k_lecture:"يقرا %s", k_parle:"يحكي", k_silence:"ساكت", k_sonne:"يزمّر", k_eteint:"مطفي",
+ k_led0:"أخضر: القعدة باهية", k_led1:"برتقالي: محنية", k_led2:"أحمر: محنية برشا", k_led3:"أحمر يشعل ويطفى: تنبيه",
+ k_court:"ضغطة قصيرة", k_long:"ضغطة طويلة: نجدة", k_tenir:"مضغوط %s ث", k_ferme:"مسكّر (فوق 20°)", k_ouvert:"محلول (تحت 12°)", k_libere:"محلول (تنبيه)", k_cao:"تصميم برك",
+ loc_t1:"T1-T2", loc_taille:"الوسط", loc_epaule:"الكتف", loc_cote:"الجنب (الورك)", loc_bassin:"الحوض"});
+
+// Textes ajoutes le 08/12 (2) : calibration, pause, allongee, pied de page (arabe et darija a faire relire)
+Object.assign(C.en, {b_double:"Double press", b_double_d:"Recalibrate: standing, then bent forward",
+ cal_debout:"Calibration, step 1: she stands straight, then a short press. 2 s measurement, she must keep still.",
+ cal_mesure:"Measuring for 2 s: do not move. Moving the slider now makes the belt refuse (0004).",
+ cal_avant:"Calibration, step 2: bend her forward as at work (slider above 20°, about 45°), then a short press.",
+ cal_releve:"Calibrated. Posture monitoring starts once she stands up (under 20°).",
+ b_allonger:"Lie down slowly", b_allonger_d:"No fast descent, no impact > 2 g: no alert expected", b_relever:"Get up", b_relever_d:"End of the false-alarm test",
+ etat_allongee:"Lying down slowly: no fast descent and no impact over 2 g, so no fall sequence starts (test G4).",
+ bouge:"She is moving (working)", pause_info:"Last break %s ago. Reminder 0011 after 90 s without a 20 s break (demo timings).",
+ pause_cours:"Still and upright: a break counts after 20 s (%s so far).", k_led4:"blinking blue: calibration",
+ foot_version:"Version of 8 December 2026 (phase 2). Belt firmware in MODE_DEMO.", 
+ nb1:"1 belt", pause_ok:"Break counted (%s so far): the 0011 reminder starts again from zero.",
+ rel_bouton:"Relay button", rel_bouton_d:"1st press: “On my way” · 2nd: close", rel_sonne:"Relay buzzer: ringing", rel_calme:"Relay buzzer: off",
+ rel_regle:"Rings if the phone does not confirm within 5 s, or if nobody answers “On my way” within 60 s.", tel_connecte:"Phone connected (Bluetooth)",
+ non_connecte:"phone not connected", renvoi:"sent again on reconnection", app_langues:"The real app is in French, Arabic and Tunisian. English is shown here for the jury."});
+Object.assign(C.fr, {b_double:"Double appui", b_double_d:"Recalibrer : debout, puis penchée en avant",
+ cal_debout:"Calibration, temps 1 : elle se tient droite, puis appui court. Mesure de 2 s, sans bouger.",
+ cal_mesure:"Mesure de 2 s : ne pas bouger. Bouger le curseur maintenant fait refuser la mesure (0004).",
+ cal_avant:"Calibration, temps 2 : penchez-la en avant comme au travail (curseur au-delà de 20°, vers 45°), puis appui court.",
+ cal_releve:"Calibrée. Le suivi de la posture démarre quand elle se relève (sous 20°).",
+ b_allonger:"S'allonger doucement", b_allonger_d:"Ni descente rapide ni choc > 2 g : aucune alerte attendue", b_relever:"Se relever", b_relever_d:"Fin du test de fausse alerte",
+ etat_allongee:"Allongée doucement : pas de descente rapide ni de choc au-delà de 2 g, la séquence de chute ne démarre pas (test G4).",
+ bouge:"Elle bouge (au travail)", pause_info:"Dernière pause il y a %s. Rappel 0011 après 90 s sans pause de 20 s (durées du mode démo).",
+ pause_cours:"Immobile et droite : la pause compte après 20 s (%s pour l'instant).", k_led4:"bleu clignotant : calibration",
+ foot_version:"Version du 8 décembre 2026 (phase 2). Firmware de la ceinture en MODE_DEMO.", 
+ nb1:"1 ceinture", pause_ok:"Pause comptée (%s pour l'instant) : le rappel 0011 repart de zéro.",
+ rel_bouton:"Bouton du relais", rel_bouton_d:"1er appui : « J'y vais » · 2e : fermer", rel_sonne:"Buzzer du relais : sonne", rel_calme:"Buzzer du relais : éteint",
+ rel_regle:"Sonne si le téléphone ne confirme pas en 5 s, ou si personne ne répond « J'y vais » en 60 s.", tel_connecte:"Téléphone connecté (Bluetooth)",
+ non_connecte:"téléphone non connecté", renvoi:"renvoyé à la reconnexion"});
+Object.assign(C.ar, {b_double:"ضغطتان", b_double_d:"إعادة المعايرة: واقفة ثم منحنية إلى الأمام",
+ cal_debout:"المعايرة، الخطوة 1: تقف مستقيمة ثم ضغطة قصيرة. قياس لمدة 2 ث دون حركة.",
+ cal_mesure:"قياس لمدة 2 ث: لا حركة. تحريك المؤشر الآن يجعل الحزام يرفض القياس (0004).",
+ cal_avant:"المعايرة، الخطوة 2: أميليها إلى الأمام كما في العمل (المؤشر فوق 20°، نحو 45°) ثم ضغطة قصيرة.",
+ cal_releve:"تمت المعايرة. تبدأ مراقبة الوضعية عندما تقف (تحت 20°).",
+ b_allonger:"الاستلقاء ببطء", b_allonger_d:"لا نزول سريع ولا صدمة > 2g: لا إنذار متوقع", b_relever:"النهوض", b_relever_d:"نهاية اختبار الإنذار الكاذب",
+ etat_allongee:"استلقاء ببطء: لا نزول سريع ولا صدمة فوق 2g، فلا تبدأ سلسلة السقوط (اختبار G4).",
+ bouge:"تتحرك (تعمل)", pause_info:"آخر استراحة قبل %s. التذكير 0011 بعد 90 ث دون استراحة 20 ث (مدد وضع العرض).",
+ pause_cours:"ساكنة ومستقيمة: تُحتسب الاستراحة بعد 20 ث (%s حتى الآن).", k_led4:"أزرق وامض: معايرة",
+ foot_version:"نسخة 8 ديسمبر 2026 (المرحلة 2). برنامج الحزام في وضع MODE_DEMO.", 
+ nb1:"حزام واحد", pause_ok:"احتُسبت الاستراحة (%s حتى الآن): يبدأ عدّ التذكير 0011 من جديد.",
+ rel_bouton:"زر جهاز الربط", rel_bouton_d:"الضغطة الأولى: «أنا قادمة» · الثانية: إغلاق", rel_sonne:"صفارة جهاز الربط: تعمل", rel_calme:"صفارة جهاز الربط: مطفأة",
+ rel_regle:"ترنّ إذا لم يؤكد الهاتف خلال 5 ث، أو إذا لم يرد أحد «أنا قادمة» خلال 60 ث.", tel_connecte:"الهاتف متصل (بلوتوث)",
+ non_connecte:"الهاتف غير متصل", renvoi:"أُعيد إرساله عند عودة الاتصال"});
+Object.assign(C.tn, {b_double:"زوز ضغطات", b_double_d:"عاود الكاليبراسيون: واقفة وبعد محنية لقدّام",
+ cal_debout:"الكاليبراسيون، المرحلة 1: توقف مستوية وبعد ضغطة قصيرة. قيس 2 ث وهي ما تتحرّكش.",
+ cal_mesure:"قيس 2 ث: ما تتحرّكش. كان تحرّك المؤشر توّا، الحزام يرفض (0004).",
+ cal_avant:"الكاليبراسيون، المرحلة 2: حنّيها لقدّام كيف في الخدمة (المؤشر فوق 20°، قريب 45°) وبعد ضغطة قصيرة.",
+ cal_releve:"الكاليبراسيون تمّت. المراقبة تبدا كي توقف (تحت 20°).",
+ b_allonger:"تتمدّد بشوية", b_allonger_d:"لا هبطة فيسع لا ضربة > 2g: ما فماش تنبيه", b_relever:"توقف", b_relever_d:"وفى التست متاع التنبيه الغالط",
+ etat_allongee:"تمدّدت بشوية: لا هبطة فيسع لا ضربة فوق 2g، الحزام ما يبداش الطيحة (تست G4).",
+ bouge:"تتحرّك (تخدم)", pause_info:"آخر راحة قبل %s. التذكير 0011 بعد 90 ث بلاش راحة متاع 20 ث (أوقات الديمو).",
+ pause_cours:"ساكتة ومستوية: الراحة تتحسب بعد 20 ث (%s لتوّا).", k_led4:"أزرق يشعل ويطفى: كاليبراسيون",
+ foot_version:"نسخة 8 ديسمبر 2026 (المرحلة 2). برنامج الحزام في MODE_DEMO.", 
+ nb1:"حزام واحد", pause_ok:"الراحة تحسبت (%s لتوّا): التذكير 0011 يعاود من الصفر.",
+ rel_bouton:"بوتون الريليه", rel_bouton_d:"أوّل ضغطة: «نمشيلها» · الثانية: سكّر", rel_sonne:"زمّارة الريليه: تزمّر", rel_calme:"زمّارة الريليه: مطفية",
+ rel_regle:"تزمّر كان التليفون ما أكّدش في 5 ث، ولا كان حتى حد ما جاوب «نمشيلها» في 60 ث.", tel_connecte:"التليفون مربوط (بلوتوث)",
+ non_connecte:"التليفون مش مربوط", renvoi:"تعاود بعثو كي رجع الربط"});
+
+// Reglages repris de config.h (MODE_DEMO), du relais et d'Equipe.kt
+const PERIODE_VIE = 15000, PERIODE_BILAN = 60000, DELAI_REPONSE_CHUTE = 20000, RENVOI_ALERTE = 10000;
+const DUREE_BIP_CHEFFE = 10000, DUREE_APPUI_LONG = 3000, SANS_NOUVELLES_MS = 180000, DISTANCE_ARRIVEE_M = 30;
+const INTERVALLE_BASE = 30000, INTERVALLE_MAX = 120000, DELAI_REACTION = 10000;
+const DUREE_PAUSE = 20000, PERIODE_REPOS = 90000, PERIODE_MATIN = 60000, RAPPEL_CALIB = 20000, MESURE_CALIB = 2500, STABILISATION_CALIB = 500;
+const COULEURS = ['#378ADD','#7F77DD','#D85A30','#D4537E','#1D9E75','#B07A10','#8B5A2B','#5F5E5A'];
+const REF = {lat:36.853, lon:10.196};          // REF_LAT_DEFAUT / REF_LON_DEFAUT du relais
+const SIMPOS = {1:[30,-25], 2:[-40,45], 3:[60,60]};   // simNord / simEst du relais (metres)
+const UUID_SERVICE='6e400001-b5a3-f393-e0a9-e50e24dcca9e', UUID_RX='6e400002-b5a3-f393-e0a9-e50e24dcca9e', UUID_TX='6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+
+// ====================================================================
+// Outils
+// ====================================================================
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let LANG = 'en';
+const fmt = (m, v) => { let i = 0; return String(m).replace(/%s/g, () => v[i++]); };
+function t(k, ...v){ let m = LANG === 'tn' ? (TXT.tn[k] ?? TXT.ar[k]) : TXT[LANG][k]; return fmt(m ?? TXT.fr[k] ?? k, v); }
+function c(k, ...v){ return fmt(C[LANG][k] ?? C.en[k] ?? k, v); }
+const nomOuvriere = id => t('ceinture', id, t('couleur_' + ((id - 1 + 8) % 8)));
+const couleur = id => COULEURS[(id - 1 + 8) % 8];
+function duree(ms){ const s = Math.max(0, Math.round(ms / 1000)); return s < 60 ? fmt(SEC[LANG], [s]) : t('minutes', Math.round(s / 60)); }
+function mmss(ms){ const s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+const metres = d => t('unite_m', Math.round(d));
+function decaler(lat, lon, nord, est){ return {lat: lat + nord / 111320, lon: lon + est / (111320 * Math.cos(lat * Math.PI / 180))}; }
+function vecteur(a, b){ // b par rapport a a, en metres
+  const est = (b.lon - a.lon) * 111320 * Math.cos(a.lat * Math.PI / 180), nord = (b.lat - a.lat) * 111320;
+  return {est, nord, d: Math.hypot(est, nord), cap: (Math.atan2(est, nord) * 180 / Math.PI + 360) % 360};
+}
+function lire(ligne){ // Protocole.lire
+  const ch = {};
+  for (const m of ligne.trim().split(';')) { const x = m.trim(); if (!x) continue; const e = x.indexOf('=');
+    if (e > 0) ch[x.slice(0, e).trim().toUpperCase()] = x.slice(e + 1).trim(); else ch[x.toUpperCase()] = ''; }
+  return ch;
+}
+
+// ====================================================================
+// Son : buzzer, sonnerie de l'appli, voix
+// ====================================================================
+let sonC = true, sonT = true, ctx = null;   // son de la ceinture, son du telephone
+function audio(){ if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) { ctx = null; } } if (ctx && ctx.state === 'suspended') ctx.resume().catch(()=>{}); return ctx; }
+const actif = cote => cote === 'c' ? sonC : sonT;
+// La ceinture sort du cote ou elle est dessinee, le telephone de l'autre (inverse en arabe)
+function sortie(cote){
+  if (!ctx.createStereoPanner) return ctx.destination;
+  const p = ctx.createStereoPanner(); p.pan.value = cote === 'r' ? 0 : (cote === 'c' ? -.8 : .8) * ((LANG === 'ar' || LANG === 'tn') ? -1 : 1);
+  p.connect(ctx.destination); return p;
+}
+function bip(freq, dur, vol, type, cote){
+  if (!actif(cote) || !ctx || ctx.state !== 'running') return;
+  const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(vol, ctx.currentTime); g.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime + dur / 1000);
+  o.connect(g).connect(sortie(cote)); o.start(); o.stop(ctx.currentTime + dur / 1000 + .02);
+}
+// Sonnerie du telephone : trois notes montantes, bien differentes du buzzer de la ceinture
+function sonnerie(){ [1046, 1318, 1568].forEach((f, i) => setTimeout(() => bip(f, 140, .09, 'triangle', 't'), i * 160)); }
+const synth = window.speechSynthesis;
+function voixPour(prefixe){ try { return (synth && synth.getVoices().find(v => v.lang.toLowerCase().startsWith(prefixe))) || null; } catch(e){ return null; } }
+function parler(texte, langue, cote){
+  if (!actif(cote) || !synth) return;
+  const v = voixPour(langue); if (!v) return;
+  try { synth.cancel(); const u = new SpeechSynthesisUtterance(texte); u.voice = v; u.lang = v.lang; u.rate = .95; synth.speak(u); } catch(e) {}
+}
+// Voix de la ceinture : d'abord le MP3 enregistre (voix/0012.mp3, le meme que sur la carte SD), sinon la voix arabe du navigateur
+const mp3Absents = new Set();
+function jouerVoix(num){
+  if (!sonC) return;
+  const f = 'voix/' + String(num).padStart(4, '0') + '.mp3', secours = () => { mp3Absents.add(f); parler(VOIX[num].ar, 'ar', 'c'); };
+  if (mp3Absents.has(f)) { parler(VOIX[num].ar, 'ar', 'c'); return; }
+  try {
+    const a = new Audio(f); a.onerror = secours;
+    try { if (ctx && ctx.state === 'running') ctx.createMediaElementSource(a).connect(sortie('c')); } catch(e) {}
+    a.play().catch(secours);
+  } catch(e) { secours(); }
+}
+
+// ====================================================================
+// Journal radio
+// ====================================================================
+const lignesLog = [];
+function log(canal, sens, texte, note){
+  const h = new Date(); const heure = String(h.getMinutes()).padStart(2,'0') + ':' + String(h.getSeconds()).padStart(2,'0');
+  lignesLog.push({heure, canal, sens, texte, note}); if (lignesLog.length > 120) lignesLog.shift();
+  dessinerLog(); clignoterRelais();
+}
+function dessinerLog(){
+  const el = $('#log'); const bas = el.scrollTop + el.clientHeight >= el.scrollHeight - 30;
+  el.innerHTML = lignesLog.map(l => `<div class="r"><span>${l.heure}</span><span class="${l.canal === 'LoRa' ? 'lo' : 'bl'}">${esc(l.canal)} → ${esc(c(l.canal === 'LoRa' ? (l.sens === 'monte' ? 'vers_relais' : 'vers_ceint') : (l.sens === 'monte' ? 'vers_tel' : 'vers_relais')))}</span><span>${esc(l.texte)}${l.note ? ` <span class="note">(${esc(l.note)})</span>` : ''}</span></div>`).join('');
+  if (bas) el.scrollTop = el.scrollHeight;
+}
+let finClignote = 0;
+function clignoterRelais(){ finClignote = Date.now() + 250; }
+
+// ====================================================================
+// Ceinture (alerte.cpp, chute.cpp, posture.cpp, main.cpp, led.cpp)
+// ====================================================================
+class Ceinture {
+  constructor(id){
+    this.id = id; const p = decaler(REF.lat, REF.lon, ...SIMPOS[id]); this.lat = p.lat; this.lon = p.lon;
+    this.mode = 'surv';          // surv, question, alerte (chute), sos
+    this.n = 0; this.vue = false; this.tQuestion = 0; this.repetee = false; this.tEnvoi = 0;
+    this.angle = id === 2 ? 8 : 4; this.debutPenchee = 0; this.auDela = false; this.dernierConseil = -1e9;
+    this.ecart = INTERVALLE_BASE; this.alterne = false; this.attenteRedressement = false;
+    this.finBip = 0; this.voix = null; this.prochaineVie = Date.now() + 800 + id * 1700; this.prochainBilan = Date.now() + PERIODE_BILAN + id * 2000;
+    this.ms30 = 0; this.ms60 = 0; this.flex = 0; this.enFlexion = false; this.reelle = false;
+    this.verrou = false; this.lora = null; this.chuteVue = 0; this.appui = null; this.releveA = 0;
+    // Calibration (posture.cpp) : la demo demarre deja calibree ; le double appui la relance
+    this.cal = null; this.calibree = true; this.tCal = 0; this.rappelCal = 0; this.aBouge = false; this.attenteDebout = false;
+    // Seance, premiere heure (0023) et pauses (0011)
+    this.debutSeance = Date.now(); this.matinDonne = false; this.bouge = true; this.debutCalme = 0; this.pauseComptee = false;
+    this.dernierePause = Date.now(); this.dernierRappelRepos = Date.now(); this.allongee = 0;
+  }
+  calDemarrer(){ this.cal = 'debout'; this.rappelCal = Date.now(); this.dire(2); }   // postureDemarrerCalibration
+  calAppui(){ if (this.cal === 'debout' || this.cal === 'avant') { this.cal += '_mesure'; this.tCal = Date.now(); this.aBouge = false; } }
+  calBouge(){ if (this.cal && this.cal.endsWith('_mesure') && Date.now() - this.tCal >= STABILISATION_CALIB) this.aBouge = true; }
+  calTick(now){ // gererCalibration
+    if (this.cal === 'debout' || this.cal === 'avant') { if (now - this.rappelCal >= RAPPEL_CALIB) { this.rappelCal = now; this.dire(this.cal === 'debout' ? 2 : 3); } return; }
+    if (now - this.tCal < MESURE_CALIB) return;
+    const etape = this.cal.startsWith('debout') ? 'debout' : 'avant';
+    if (this.aBouge) { this.dire(4); this.cal = etape; this.rappelCal = now; return; }
+    if (etape === 'debout') { this.cal = 'avant'; this.rappelCal = now; this.dire(3); return; }
+    if (this.angle < 20) { this.dire(5); this.cal = 'avant'; this.rappelCal = now; return; }
+    this.cal = null; this.calibree = true; this.attenteDebout = true; this.debutPenchee = 0; this.auDela = false; this.dire(6);
+  }
+  dire(num){ this.voix = {num, t: Date.now()}; if (this.id === choisie) jouerVoix(num); }
+  position(){ return `;LAT=${this.lat.toFixed(6)};LON=${this.lon.toFixed(6)};FIX=1`; }
+  envoyer(m){ if (this.reelle) return; this.lora = {type: lire(m).TYPE, t: Date.now()}; versRelaisDepuisCeinture(m); }
+  alerteEnvoyer(type){ this.tEnvoi = Date.now(); this.envoyer(`ID=${this.id};TYPE=${type};N=${this.n}` + (type !== 'FIN' ? this.position() : '')); }
+  alerteNouvelle(){ this.n++; this.vue = false; }
+  get alerte(){ return this.mode !== 'surv'; }
+  chute(){ // chuteSimuler : les 3 criteres de Bourke ont ete passes
+    if (this.alerte) return;
+    this.allongee = 0;
+    this.mode = 'question'; this.tQuestion = Date.now(); this.chuteVue = Date.now(); this.repetee = false; this.dire(12);
+  }
+  sos(){ // appui long 3 s
+    if (this.mode === 'sos') return;
+    this.appui = {k: 'long', t: Date.now()}; this.mode = 'sos'; this.dire(14); this.alerteNouvelle(); this.alerteEnvoyer('SOS');
+  }
+  bouton(){ // appui court
+    this.appui = {k: 'court', t: Date.now()};
+    if (this.mode === 'sos') { this.mode = 'surv'; this.dire(13); this.alerteEnvoyer('FIN'); }
+    else if (this.mode === 'question') { this.mode = 'surv'; this.releveA = Date.now(); this.dire(13); }
+    else if (this.mode === 'alerte') { this.alerteEnvoyer('FIN'); this.dire(13); this.mode = 'surv'; this.releveA = Date.now(); }
+    else if (this.cal) this.calAppui();   // postureAppuiCalibration
+  }
+  recevoir(ligne){ // traiterLigne
+    const ch = lire(ligne); if (+ch.ID !== this.id || this.reelle) return;
+    const n = ch.N !== undefined ? +ch.N : -1; const pour = n === -1 || n === this.n;
+    if (ch.CMD === 'BIP') this.finBip = Date.now() + DUREE_BIP_CHEFFE;
+    else if (ch.CMD === 'VU' && pour) { if (!this.vue) { this.vue = true; this.dire(14); } }
+    else if (ch.CMD === 'FERME' && pour) { this.vue = true; if (this.mode === 'alerte') this.releveA = Date.now(); this.mode = 'surv'; }
+  }
+  limite(){ // posture.cpp : interpolation lineaire 20 / 30 / 60 deg, plus de 60 deg = 3 s
+    const a = this.angle; if (a > 60) return 3000; if (a <= 20) return 20000;
+    if (a <= 30) return 20000 + (a - 20) / 10 * (17500 - 20000); return 17500 + (a - 30) / 30 * (5000 - 17500);
+  }
+  zone(){ return this.angle < 20 ? 0 : this.angle <= 60 ? 1 : 2; }
+  tick(now, dt){
+    // Glissade : question puis alerte (chuteGererTemps)
+    if (this.mode === 'question') {
+      const d = now - this.tQuestion;
+      if (!this.repetee && d >= DELAI_REPONSE_CHUTE / 2) { this.repetee = true; this.dire(12); }
+      if (d >= DELAI_REPONSE_CHUTE) { this.mode = 'alerte'; this.dire(14); this.alerteNouvelle(); this.alerteEnvoyer('CHUTE'); }
+    } else if ((this.mode === 'alerte' || this.mode === 'sos') && !this.vue && now - this.tEnvoi >= RENVOI_ALERTE) {
+      this.alerteEnvoyer(this.mode === 'sos' ? 'SOS' : 'CHUTE');
+    }
+    // Calibration, puis attente qu'elle se releve avant d'appliquer les regles (posture.cpp)
+    if (this.cal) this.calTick(now);
+    if (this.attenteDebout && this.angle < 20) this.attenteDebout = false;
+    const regles = !this.cal && !this.attenteDebout;
+    if (regles) {
+      // Posture (pas de conseils pendant une alerte)
+      if (this.angle > 30) this.ms30 += dt; if (this.angle > 60) this.ms60 += dt;
+      if (!this.enFlexion && this.angle > 30) { this.enFlexion = true; this.flex++; } else if (this.enFlexion && this.angle < 15) this.enFlexion = false;
+      if (this.angle >= 20) {
+        if (!this.debutPenchee) this.debutPenchee = now;
+        if (now - this.debutPenchee > this.limite()) this.auDela = true;
+        if (this.auDela && !this.alerte && now - this.dernierConseil >= this.ecart) {
+          if (this.attenteRedressement) this.ecart = Math.min(this.ecart * 2, INTERVALLE_MAX);   // conseil ignore
+          this.dire(this.alterne ? 8 : 7); this.alterne = !this.alterne; this.dernierConseil = now; this.attenteRedressement = true;
+        }
+      } else if (this.debutPenchee) {
+        if (this.attenteRedressement && now - this.dernierConseil <= DELAI_REACTION && !this.alerte) { this.dire(10); this.ecart = INTERVALLE_BASE; }
+        this.debutPenchee = 0; this.auDela = false; this.attenteRedressement = false;
+      }
+
+      // Premiere heure : un seul rappel a la 1re flexion au-dela de 60 deg (0023)
+      if (!this.alerte && !this.matinDonne && now - this.debutSeance < PERIODE_MATIN && this.angle > 60) { this.matinDonne = true; this.dire(23); }
+      // Pause : moins de 20 deg et immobile pendant 20 s ; rappel 0011 apres 90 s sans pause (mode demo)
+      if (!this.alerte) {
+        if (this.angle < 20 && !this.bouge && !this.allongee) {
+          if (!this.debutCalme) this.debutCalme = now;
+          if (!this.pauseComptee && now - this.debutCalme >= DUREE_PAUSE) { this.pauseComptee = true; this.dernierePause = now; }
+        } else { this.debutCalme = 0; this.pauseComptee = false; }
+        if (!this.debutCalme && now - this.dernierePause >= PERIODE_REPOS && now - this.dernierRappelRepos >= PERIODE_REPOS) { this.dire(11); this.dernierRappelRepos = now; }
+      } else this.debutCalme = 0;
+    } else { this.debutPenchee = 0; this.auDela = false; this.attenteRedressement = false; this.debutCalme = 0; }
+    // Verrou du produit final : ferme au-dela de 20 deg, ouvert sous 12 deg, libere pendant une alerte
+    if (this.alerte) this.verrou = false; else if (this.angle > 20) this.verrou = true; else if (this.angle < 12) this.verrou = false;
+    // Signal de vie et bilan (alerteMettreAJour)
+    if (now >= this.prochaineVie) { this.prochaineVie = now + PERIODE_VIE;
+      this.envoyer(`ID=${this.id};TYPE=VIE;ETAT=${this.auDela ? 'PENCHEE' : 'OK'}` + this.position()); }
+    if (now >= this.prochainBilan && this.calibree) { this.prochainBilan = now + PERIODE_BILAN;
+      this.envoyer(`ID=${this.id};TYPE=BILAN;M30=${Math.floor(this.ms30 / 60000)};M60=${Math.floor(this.ms60 / 60000)};FLEX=${this.flex}`); }
+  }
+  buzzer(now){ return now < this.finBip && (now / 250 | 0) % 2 === 0; }  // led.cpp
+  led(now){
+    if (this.alerte) return (now / 250 | 0) % 2 === 0 ? '#FF2A2A' : '#3a2222';
+    if (this.cal) return (now / 500 | 0) % 2 === 0 ? '#2F7BFF' : '#1d2433';
+    return ['#2BD96B', '#FF9A1F', '#FF2A2A'][this.zone()];
+  }
+}
+
+// ====================================================================
+// Relais (sanad_relais/src/main.cpp)
+// ====================================================================
+const relais = {suivis: [], fermees: [], telephone: true, buzzer: false};
+const NB_FERMEES = 8, DELAI_RECU_MS = 5000, DELAI_VU_MS = 60000;
+const relaisCo = () => relais.telephone || ble.connecte;
+function dejaFermee(id, n){ return relais.fermees.some(f => f.id === id && f.n === n); }
+function noterFermee(id, n){ relais.fermees.push({id, n}); if (relais.fermees.length > NB_FERMEES) relais.fermees.shift(); }
+function trouverSuivi(id, n){ return relais.suivis.find(s => s.actif && s.id === id && s.n === n); }
+function versRelaisDepuisCeinture(m){
+  log('LoRa', 'monte', m);
+  setTimeout(() => relaisDeOuvriere(m), 320);   // ~0,3 s a SF9
+}
+function versTelephone(m, note){
+  if (!relais.telephone) { log('BLE', 'monte', m, c('non_connecte')); return; }
+  log('BLE', 'monte', m, note);
+  app.recevoir(m);
+}
+function versOuvriere(m){
+  log('LoRa', 'descend', m);
+  setTimeout(() => ceintures.forEach(b => b.recevoir(m)), 320);
+}
+function relaisDeOuvriere(m){ // traiterOuvriere
+  const ch = lire(m), id = +ch.ID, n = +ch.N, type = ch.TYPE;
+  if (type === 'CHUTE' || type === 'SOS') {
+    if (dejaFermee(id, n)) { log('BLE', 'monte', m, c('ignoree')); return; }
+    if (!trouverSuivi(id, n)) relais.suivis.push({actif: true, id, n, type, recueA: Date.now(), recuParTel: false, vue: false});
+  } else if (type === 'FIN') {
+    const s = relais.suivis.find(x => x.actif && x.id === id);
+    if (s) { s.actif = false; noterFermee(id, s.n); }
+  }
+  relais.suivis = relais.suivis.filter(s => s.actif);
+  versTelephone(m);
+}
+function relaisDeTel(m){ // traiterTelephone
+  const ch = lire(m), id = +ch.ID, n = +ch.N, s = trouverSuivi(id, n);
+  if (ch.CMD === 'RECU') { if (s) s.recuParTel = true; return; }
+  if (ch.CMD === 'VU' && s) s.vue = true;
+  if (ch.CMD === 'FERME') { if (s) s.actif = false; noterFermee(id, n); }
+  if (['VU', 'FERME', 'BIP'].includes(ch.CMD)) versOuvriere(m);
+}
+// Premier appui : "J'y vais" pour l'alerte la plus ancienne sans reponse. Appui suivant : la fermer.
+function relaisBouton(){ // boucleBouton
+  const ouverts = relais.suivis.filter(s => s.actif).sort((a, b) => a.recueA - b.recueA);
+  const cible = ouverts.find(s => !s.vue);
+  if (cible) {
+    cible.vue = true;
+    versOuvriere(`ID=${cible.id};CMD=VU;N=${cible.n}`);
+    versTelephone(`ID=${cible.id};TYPE=VU_RELAIS;N=${cible.n}`);
+  } else if (ouverts.length) {
+    const s = ouverts[0]; s.actif = false; noterFermee(s.id, s.n);
+    versOuvriere(`ID=${s.id};CMD=FERME;N=${s.n}`);
+    versTelephone(`ID=${s.id};TYPE=FERME_RELAIS;N=${s.n}`);
+  }
+}
+// Buzzer de secours : telephone sans accuse apres 5 s, ou pas de "J'y vais" apres 60 s
+function relaisBuzzer(now){
+  return relais.suivis.some(s => s.actif && !s.vue && ((!s.recuParTel && now - s.recueA > DELAI_RECU_MS) || now - s.recueA > DELAI_VU_MS));
+}
+// Le telephone se reabonne : statut du relais puis toutes les alertes ouvertes
+function telephoneRevenu(){
+  versTelephone('RELAIS;LORA=1;V=relais v2');
+  relais.suivis.filter(s => s.actif).forEach(s => versTelephone(`ID=${s.id};TYPE=${s.type};N=${s.n}`, c('renvoi')));
+}
+
+// ====================================================================
+// Appli de la cheffe (Equipe.kt + Ecrans.kt)
+// ====================================================================
+const app = {
+  ouv: {}, alertes: [], choix: null, etapes: {}, ouverte: null, onglet: 'equipe', vue: 'liste', raison: 'raison_signe',
+  moi: {...REF}, infos: null, voixAlertes: true, derniereAnnonce: 0, lora: null, dejaCo: true, relaisChangeA: Date.now(),
+  envoyer(m){
+    if (!relaisCo()) { log('BLE', 'descend', m, c('non_connecte')); return; }
+    log('BLE', 'descend', m, lire(m).CMD === 'RECU' ? c('note_recu') : ''); bleEcrire(m); if (relais.telephone) relaisDeTel(m);
+  },
+  recevoir(ligne){
+    const ch = lire(ligne);
+    if ('RELAIS' in ch) { this.lora = ch.LORA === '1'; return; }
+    const id = parseInt(ch.ID); if (isNaN(id)) return;
+    const n = parseInt(ch.N) || 0, tps = Date.now();
+    const lat = parseFloat(ch.LAT), lon = parseFloat(ch.LON); const fix = ch.FIX === '1' && !isNaN(lat) && !isNaN(lon);
+    switch ((ch.TYPE || '').toUpperCase()) {
+      case 'VIE': this.maj(id, tps, lat, lon, fix, o => { o.etat = this.alerteActiveDe(id) ? 'ALERTE' : (ch.ETAT || '').toUpperCase() === 'PENCHEE' ? 'PENCHEE' : 'OK'; }); break;
+      case 'CHUTE': case 'SOS': this.recevoirAlerte(id, n, ch.TYPE.toUpperCase(), tps, fix ? lat : null, fix ? lon : null); break;
+      case 'FIN': { const a = this.alerteActiveDe(id); if (!a) return; a.fermeeA = tps; a.annulee = true;
+        this.maj(id, tps, lat, lon, fix, o => { o.etat = 'OK'; }); this.info(t('info_va_bien', nomOuvriere(id))); break; }
+      case 'VU_RELAIS': { const a = this.trouver(id, n); if (a && !a.vueA) a.vueA = tps; break; }
+      case 'FERME_RELAIS': { const a = this.trouver(id, n); if (a && !a.fermeeA) { a.vueA = a.vueA || tps; a.fermeeA = tps; a.raison = 'raison_relais'; } this.maj(id, tps, NaN, NaN, false, o => { o.etat = 'OK'; }); break; }
+      case 'BILAN': this.maj(id, tps, lat, lon, fix, o => { o.m30 = +ch.M30; o.m60 = +ch.M60; o.flex = +ch.FLEX; }); break;
+    }
+    dessinerTel(true);
+  },
+  recevoirAlerte(id, n, type, tps, lat, lon){
+    const ex = this.trouver(id, n);
+    if (ex) { if (ex.fermeeA) return; if (lat != null) { ex.lat = lat; ex.lon = lon; }
+      this.envoyer(ex.vueA ? `ID=${id};CMD=VU;N=${n}` : `ID=${id};CMD=RECU;N=${n}`); }
+    else { this.alertes.push({id, n, type, debut: tps, lat, lon, vueA: null, fermeeA: null}); this.envoyer(`ID=${id};CMD=RECU;N=${n}`); this.derniereAnnonce = 0; }
+    this.maj(id, tps, lat, lon, lat != null, o => { o.etat = 'ALERTE'; });
+  },
+  maj(id, tps, lat, lon, fix, f){
+    const o = this.ouv[id] || (this.ouv[id] = {id, etat: 'OK'});
+    o.dernier = tps; o.fix = fix; if (fix && !isNaN(lat)) { o.lat = lat; o.lon = lon; o.posA = tps; } f(o);
+  },
+  alerteActiveDe(id){ return this.alertes.find(a => a.id === id && !a.fermeeA); },
+  trouver(id, n){ return this.alertes.find(a => a.id === id && a.n === n); },
+  parCle(k){ return this.alertes.find(a => a.id + '-' + a.n === k); },
+  jyVais(a){ if (a.vueA) return; a.vueA = Date.now(); a.departDe = {...this.moi}; this.envoyer(`ID=${a.id};CMD=VU;N=${a.n}`); },
+  fermer(a, raison, etat){ const tps = Date.now(); a.vueA = a.vueA || tps; a.fermeeA = tps; a.raison = raison; a.etatOuv = etat;
+    a.distance = this.distance(a); this.envoyer(`ID=${a.id};CMD=FERME;N=${a.n}`); if (this.ouv[a.id]) this.ouv[a.id].etat = 'OK'; },
+  distance(a){ const p = this.posAlerte(a); return p ? vecteur(this.moi, p).d : null; },
+  posAlerte(a){ if (a.lat != null) return {lat: a.lat, lon: a.lon}; const o = this.ouv[a.id]; return o && o.lat != null ? {lat: o.lat, lon: o.lon} : null; },
+  info(txt){ this.infos = {txt, fin: Date.now() + 5000}; },
+};
+
+// ====================================================================
+// Ecrans de l'appli
+// ====================================================================
+const ICO = {
+  ok:'<path d="m5 12 5 5L20 7"/>', son:'<path d="M11 5 6 9H3v6h3l5 4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>',
+  tel:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+  penche:'<circle cx="16" cy="5" r="2.2"/><path d="M14.5 8C12 8.5 9 10 8 13M8 13l.5 7M12.5 9.5l1.5 5"/>',
+  horloge:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', equipe:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 11a3 3 0 1 0 0-6M21 20c0-3-1.8-5.3-4.5-5.9"/>',
+  radar:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3"/>', reglages:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+  chute:'<circle cx="17" cy="5" r="2.2"/><path d="M15 8 9 13l-4 6M9 13l3 7M12.5 10l5 2.5M3 22h18"/>', sos:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>',
+  carte:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>', x:'<path d="M6 6l12 12M18 6 6 18"/>', retour:'<path d="M15 6 9 12l6 6"/>',
+  main:'<path d="M7 11V6a1.5 1.5 0 0 1 3 0v5M10 10V4.5a1.5 1.5 0 0 1 3 0V10M13 10V5.5a1.5 1.5 0 0 1 3 0V12M16 9a1.5 1.5 0 0 1 3 0v5a7 7 0 0 1-7 7c-3 0-4.5-1.5-6-4l-2-3.5a1.5 1.5 0 0 1 2.5-1.6L7 13"/>',
+  pansement:'<rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-35 12 12)"/><path d="M11 11h.01M13 13h.01"/>', croix:'<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>', cadenas:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+};
+const ico = (k, taille = 22, coul = 'currentColor', ep = 2) => `<svg width="${taille}" height="${taille}" viewBox="0 0 24 24" fill="none" stroke="${coul}" stroke-width="${ep}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
+const pastille = (id, taille = 40, fs = 17) => `<span class="dot" style="width:${taille}px;height:${taille}px;background:${couleur(id)};font-size:${fs}px">${id}</span>`;
+const LOGO = `<svg width="40" height="40" viewBox="0 0 240 240" aria-hidden="true"><rect width="240" height="240" rx="54" fill="#2E5E3A"/><path d="M136 84 C104 82 74 112 86 168" fill="none" stroke="#C0DD97" stroke-width="7" stroke-linecap="round"/><circle cx="156" cy="66" r="17" fill="#fff"/><path d="M142 90 C128 92 104 106 94 132" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"/><path d="M94 132 C97 156 92 178 96 198" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"/><path d="M130 98 C134 122 140 142 150 162" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"/><text x="62" y="72" transform="rotate(-16 62 58)" text-anchor="middle" font-family="Aref Ruqaa, serif" font-size="60" font-weight="700" fill="#fff">سند</text></svg>`;
+const S = { // styles communs, comme le canvas
+  btnPlein:'flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:64px;padding:0 12px;border-radius:16px;border:0;font-size:20px;font-weight:700',
+  btnCadre:'flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:60px;border-radius:16px;border:2px solid #2E5E3A;background:#fff;color:#2E5E3A;font-size:14px;font-weight:700;text-decoration:none',
+};
+
+function radar(taille, focus){
+  const cx = taille / 2, R = taille / 2 - 18, pts = [];
+  for (const o of Object.values(app.ouv)) {
+    let p = o.lat != null ? {lat: o.lat, lon: o.lon} : null;
+    const a = app.alerteActiveDe(o.id); if (a && a.lat != null) p = {lat: a.lat, lon: a.lon};
+    if (p) pts.push({id: o.id, ...vecteur(app.moi, p), alerte: !!a});
+  }
+  const max = Math.max(20, ...pts.map(p => p.d));
+  const pas = [10, 25, 50, 100, 250, 500, 1000, 2500, 5000].find(s => 2 * s >= max) || Math.ceil(max / 2);
+  const k = R / (2 * pas); let s = `<svg width="${taille}" height="${taille}" viewBox="0 0 ${taille} ${taille}" role="img" aria-label="${esc(t('vue_radar'))}">`;
+  s += `<circle cx="${cx}" cy="${cx}" r="${R}" fill="#fff" stroke="#C0DD97" stroke-width="1.5"/>`;
+  for (const r of [pas, 2 * pas]) s += `<circle cx="${cx}" cy="${cx}" r="${r * k}" fill="none" stroke="#DDE3D8" stroke-dasharray="3 4"/><text x="${cx + 4}" y="${cx - r * k + 12}" font-size="10" fill="#4A5A4E" font-family="Readex Pro,Arial">${esc(metres(r))}</text>`;
+  s += `<path d="M${cx} ${cx - R}V${cx + R}M${cx - R} ${cx}H${cx + R}" stroke="#EEF1EA"/><text x="${cx}" y="13" text-anchor="middle" font-size="12" font-weight="700" fill="#2E5E3A" font-family="Readex Pro,Arial">N</text>`;
+  for (const p of pts.sort((a, b) => (a.id === focus) - (b.id === focus))) {
+    const x = cx + p.est * k, y = cx - p.nord * k, f = focus == null ? 1 : p.id === focus ? 1 : .35, cible = p.id === focus || (focus == null && p.alerte);
+    if (cible) s += `<path d="M${cx} ${cx}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#A32D2D" stroke-width="2.5" stroke-dasharray="6 5"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="20" fill="none" stroke="#A32D2D" stroke-width="3" opacity=".5"><animate attributeName="r" values="16;26;16" dur="1.6s" repeatCount="indefinite"/></circle>`;
+    s += `<g opacity="${f}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${cible ? 16 : 13}" fill="${couleur(p.id)}" stroke="${cible ? '#A32D2D' : '#fff'}" stroke-width="${cible ? 4 : 2}"/><text x="${x.toFixed(1)}" y="${(y + 4.5).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="Readex Pro,Arial">${p.id}</text></g>`;
+    if (cible) s += `<text x="${x.toFixed(1)}" y="${(Math.hypot(x - cx, y - cx) < 48 ? Math.min(y, cx) - 30 : y + (y < cx ? 36 : -24)).toFixed(1)}" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="4" font-size="13" font-weight="700" fill="#A32D2D" font-family="Readex Pro,Arial">≈ ${esc(metres(p.d))}</text>`;
+  }
+  s += `<circle cx="${cx}" cy="${cx}" r="11" fill="#2E5E3A" stroke="#fff" stroke-width="3"/><text x="${cx}" y="${cx + 28}" text-anchor="middle" font-size="11" font-weight="700" fill="#2E5E3A" font-family="Readex Pro,Arial">${esc(t('vous'))}</text></svg>`;
+  return s;
+}
+
+function ecranAlerte(a){
+  const now = Date.now(), p = app.posAlerte(a), v = p ? vecteur(app.moi, p) : null, sos = a.type === 'SOS';
+  const o = app.ouv[a.id], ancienne = a.lat == null && p;
+  const sens = v ? t('vers', t('dir_' + Math.round(v.cap / 45) % 8)) : '';
+  const boussole = v ? `<div style="display:flex;align-items:center;gap:16px;padding:10px 16px;border-radius:20px;background:#fff;color:#A32D2D">
+      <svg width="96" height="96" viewBox="0 0 220 220" role="img" aria-label="${esc(sens)}"><circle cx="110" cy="110" r="96" fill="none" stroke="#F7C1C1" stroke-width="2"/><text x="110" y="34" text-anchor="middle" font-family="Readex Pro,Arial" font-size="14" font-weight="700" fill="#A32D2D">N</text><g transform="rotate(${v.cap.toFixed(0)} 110 110)"><path d="M110 46 L146 132 L110 116 L74 132 Z" fill="#A32D2D"/></g></svg>
+      <div style="display:flex;flex-direction:column"><span style="font-size:40px;font-weight:700;line-height:1">≈ ${esc(metres(v.d))}</span><span style="font-size:14px;color:#791F1F">${esc(sens)} · ${esc(t('a_10_m_pres'))}</span>${ancienne ? `<span style="font-size:12px;color:#791F1F">${esc(o && o.posA ? t('derniere_position_il_y_a', duree(now - o.posA)) : t('position_ancienne'))}</span>` : ''}</div></div>`
+    : `<div style="align-self:stretch;display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:20px;background:#fff;color:#791F1F"><span style="width:48px;height:48px;flex:none;border-radius:50%;background:#FCEBEB;display:flex;align-items:center;justify-content:center">${ico('carte', 26, '#A32D2D')}</span><span><b style="font-size:18px">${esc(t('position_inconnue_titre'))}</b><br><span style="font-size:13px">${esc(t('position_inconnue_texte'))}</span></span></div>`;
+  const contour = 'flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:16px;border:2px solid #fff;background:transparent;color:#fff;font-size:16px;font-weight:700';
+  const boutons = p
+    ? `<div style="align-self:stretch;display:flex"><button data-a="jyvais" style="${S.btnPlein};background:#fff;color:#A32D2D">${esc(t('jy_vais'))}</button></div>
+       <div style="align-self:stretch;display:flex;gap:10px"><button data-a="sonner" data-id="${a.id}" style="${contour}">${ico('son')}${esc(t('faire_sonner'))}</button><button data-a="appel" style="${contour}">${ico('tel')}${esc(t('appeler_190'))}</button></div>`
+    : `<div style="align-self:stretch;display:flex"><button data-a="sonner" data-id="${a.id}" style="${S.btnPlein};background:#fff;color:#A32D2D;font-size:19px">${esc(t('faire_sonner_ceinture'))}</button></div>
+       <p style="margin:-4px 0 0;font-size:13px">${esc(t('suivez_le_son'))}</p>
+       <div style="align-self:stretch;display:flex;gap:10px"><button data-a="jyvais" style="${contour}">${esc(t('jy_vais'))}</button><button data-a="appel" style="${contour}">${ico('tel')}${esc(t('appeler_190'))}</button></div>`;
+  return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 22px 26px;background:#A32D2D;color:#fff;overflow:auto">
+    <p style="margin:0;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:#791F1F;font-size:13px;font-weight:500">${app.voixAlertes ? ico('son', 16, '#fff') + esc(t('annonce_vocale')) + ' · ' : ''}${esc(t('il_y_a', duree(now - a.debut)))}</p>
+    <div style="position:relative;width:120px;height:120px;display:flex;align-items:center;justify-content:center;margin-top:6px">
+      <span style="width:110px;height:110px;border-radius:50%;background:${couleur(a.id)};display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 5px #fff;animation:pulse 1.3s ease-in-out infinite">${sos ? '<b style="font-size:28px">SOS</b>' : ico('chute', 62, '#fff')}</span></div>
+    <h3 style="margin:0;font-size:${sos ? 30 : 40}px;font-weight:700;line-height:1.1;text-align:center">${esc(t(sos ? 'titre_sos' : 'titre_chute'))}</h3>
+    <p style="margin:0;display:flex;align-items:center;gap:10px;font-size:22px;font-weight:500">${pastille(a.id, 34, 15)}${esc(nomOuvriere(a.id))}</p>
+    ${boussole}
+    <div style="flex:1"></div>
+    ${boutons}</div>`;
+}
+function ecranRoute(a){
+  const p = app.posAlerte(a), v = p ? vecteur(app.moi, p) : null;
+  return `<div style="flex:1;display:flex;flex-direction:column;gap:12px;padding:20px 20px 24px;overflow:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <p style="margin:0;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:#A32D2D">${pastille(a.id, 28, 13)}${esc(t(a.type === 'SOS' ? 'sos' : 'chute_court'))} · ${esc(nomOuvriere(a.id))}</p>
+      <p style="margin:0;font-size:13px;color:#4A5A4E;white-space:nowrap">${esc(t('partie_il_y_a', duree(Date.now() - a.vueA)))}</p></div>
+    <h3 style="margin:0;font-size:26px;font-weight:700">${esc(t('en_route_titre'))}</h3>
+    <div style="display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:#EAF3DE;color:#27500A"><span style="width:34px;height:34px;flex:none;border-radius:50%;background:#3B6D11;display:flex;align-items:center;justify-content:center">${ico('son', 18, '#fff')}</span><p style="margin:0;font-size:14px;line-height:1.4">${esc(t('elle_est_prevenue'))}</p></div>
+    ${p ? `<div style="align-self:center">${radar(290, a.id)}</div>
+      <p style="margin:-4px 0 0;font-size:20px;font-weight:700;color:#2E5E3A;text-align:center">≈ ${esc(metres(v.d))} · ${esc(t('vers', t('dir_' + Math.round(v.cap / 45) % 8)))}</p>
+      <p style="margin:0;font-size:13px;color:#4A5A4E;text-align:center">${esc(t('radar_legende_route'))}<br><span style="color:#854F0B">${esc(c('marche'))}</span></p>`
+    : `<div style="display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:#fff">${ico('carte', 26, '#A32D2D')}<p style="margin:0;font-size:14px">${esc(t('position_inconnue_texte'))}</p></div>`}
+    <div style="flex:1"></div>
+    <div style="display:flex"><button data-a="arrivee" style="${S.btnPlein};background:#2E5E3A;color:#fff">${ico('ok')}${esc(t('je_suis_arrivee'))}</button></div>
+    <div style="display:flex;gap:8px">
+      <button data-a="sonner" data-id="${a.id}" style="${S.btnCadre}">${ico('son', 22, '#2E5E3A')}${esc(t('sonner_court'))}</button>
+      ${p ? `<a href="https://www.google.com/maps?q=${p.lat.toFixed(6)},${p.lon.toFixed(6)}" target="_blank" rel="noopener" style="${S.btnCadre}">${ico('carte', 22, '#2E5E3A')}${esc(t('carte'))}</a>` : ''}
+      <button data-a="fermeture" style="${S.btnCadre};border-color:#A8B3A4;color:#3F4A42">${ico('x', 22, '#3F4A42')}${esc(t('fermer_court'))}</button>
+    </div></div>`;
+}
+function ecranArrivee(a){
+  const d = app.distance(a);
+  const choix = (cle, pic, fond, coulPic, bord) => `<button data-a="etat" data-v="${cle}" style="display:flex;align-items:center;gap:14px;padding:14px 16px;min-height:64px;border-radius:18px;background:#fff;border:2px solid ${bord};color:#1F2A2E;font-size:17px;font-weight:700;text-align:start"><span style="width:48px;height:48px;flex:none;border-radius:50%;background:${fond};display:flex;align-items:center;justify-content:center">${ico(pic, 28, coulPic, 2.4)}</span>${esc(t('etat_' + cle))}</button>`;
+  return `<div style="flex:1;display:flex;flex-direction:column;gap:14px;padding:16px 20px 24px;overflow:auto">
+    <button data-a="retour-route" style="align-self:flex-start;display:flex;align-items:center;gap:6px;min-height:44px;border:0;background:none;color:#2E5E3A;font-size:15px;font-weight:500">${ico('retour', 20, '#2E5E3A')}${esc(t('retour'))}</button>
+    <p style="margin:0;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:#3F4A42">${pastille(a.id, 28, 13)}${esc(nomOuvriere(a.id))}</p>
+    <h3 style="margin:0;font-size:28px;line-height:1.2">${esc(t('comment_va_t_elle'))}</h3>
+    ${choix('va_bien', 'ok', '#EAF3DE', '#3B6D11', '#C0DD97')}${choix('blessee_legere', 'pansement', '#FAEEDA', '#854F0B', '#F3D9AE')}${choix('blessee', 'croix', '#FCEBEB', '#A32D2D', '#F09595')}
+    <button data-a="appel" style="display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;border-radius:18px;border:0;background:#A32D2D;color:#fff;font-size:18px;font-weight:700">${ico('tel', 24, '#fff')}${esc(t('appeler_190_samu'))}</button>
+    ${d != null && d > DISTANCE_ARRIVEE_M ? `<div style="display:flex;gap:10px;padding:12px 14px;border-radius:14px;background:#fff;color:#3F4A42">${ico('horloge', 20, '#4A5A4E')}<p style="margin:0;font-size:13px;line-height:1.45">${esc(t('gps_se_trompe', metres(d)))}</p></div>` : ''}
+  </div>`;
+}
+function ecranFermeture(a){
+  const r = (cle, pic) => `<button data-a="raison" data-v="${cle}" role="radio" aria-checked="${app.raison === cle}" style="display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:56px;border-radius:16px;background:#fff;border:${app.raison === cle ? '2px solid #2E5E3A' : '1px solid #DDE3D8'};font-size:16px;font-weight:500;color:#1F2A2E;text-align:start"><span style="width:22px;height:22px;flex:none;border-radius:50%;border:2px solid #2E5E3A;display:flex;align-items:center;justify-content:center">${app.raison === cle ? '<span style="width:12px;height:12px;border-radius:50%;background:#2E5E3A"></span>' : ''}</span><span style="width:36px;height:36px;flex:none;border-radius:50%;background:#EEF1EA;display:flex;align-items:center;justify-content:center">${ico(pic, 20, '#2E5E3A')}</span>${esc(t(cle))}</button>`;
+  return `<div style="flex:1;display:flex;flex-direction:column;gap:12px;padding:16px 20px 24px;overflow:auto">
+    <button data-a="retour-route" style="align-self:flex-start;display:flex;align-items:center;gap:6px;min-height:44px;border:0;background:none;color:#2E5E3A;font-size:15px;font-weight:500">${ico('retour', 20, '#2E5E3A')}${esc(t('retour_guidage'))}</button>
+    <p style="margin:0;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:#3F4A42">${pastille(a.id, 28, 13)}${esc(nomOuvriere(a.id))}</p>
+    <h3 style="margin:0;font-size:26px;line-height:1.2">${esc(t('fermer_sans_titre'))}</h3>
+    <p style="margin:0;font-size:15px;color:#3F4A42">${esc(t('pourquoi'))}</p>
+    <div role="radiogroup" aria-label="${esc(t('pourquoi'))}" style="display:flex;flex-direction:column;gap:10px">${r('raison_signe', 'main')}${r('raison_fausse', 'x')}${r('raison_autre', 'equipe')}</div>
+    <div style="display:flex;gap:10px;padding:12px 14px;border-radius:14px;background:#FAEEDA;color:#633806">${ico('horloge', 20, '#854F0B')}<p style="margin:0;font-size:13px;line-height:1.45">${esc(t('fermer_note'))}</p></div>
+    <div style="flex:1"></div>
+    <div style="display:flex"><button data-a="fermer-alerte" style="${S.btnPlein};min-height:60px;background:#2E5E3A;color:#fff">${esc(t('fermer_alerte'))}</button></div></div>`;
+}
+
+function entete(sous){
+  const chip = !relaisCo() ? [t('relais_absent_court'), '#FAEEDA', '#633806', '#854F0B']
+    : app.lora === false ? [t('relais_simulation_court'), '#E4EADF', '#3F4A42', '#5F5E5A']
+    : [t('relais_ok'), '#EAF3DE', '#27500A', '#3B6D11'];
+  return `<header style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:18px 20px 10px">
+    <div style="display:flex;align-items:center;gap:10px">${LOGO}<div><p style="margin:0;font-size:18px;font-weight:700">Sanad Cheffe</p><p style="margin:0;font-size:12px;color:#4A5A4E">${esc(sous)}</p></div></div>
+    <p style="margin:0;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:${chip[1]};color:${chip[2]};font-size:12px;font-weight:500;white-space:nowrap"><span style="width:8px;height:8px;border-radius:50%;background:${chip[3]}"></span>${esc(chip[0])}</p></header>`;
+}
+function navBas(){
+  const it = (o, k, lab) => `<button data-a="onglet" data-v="${o}" style="display:flex;flex-direction:column;align-items:center;gap:2px;min-width:72px;min-height:44px;border:0;background:none;color:${app.onglet === o ? '#2E5E3A' : '#5F5E5A'};font-weight:${app.onglet === o ? 700 : 400};font-size:12px" aria-current="${app.onglet === o}">${ico(k, 24)}${esc(t(lab))}</button>`;
+  return `<nav style="display:flex;justify-content:space-around;padding:10px 8px 16px;background:#fff;border-top:1px solid #DDE3D8">${it('equipe', 'equipe', 'onglet_equipe')}${it('journee', 'horloge', 'onglet_bilan')}${it('reglages', 'reglages', 'onglet_reglages')}</nav>`;
+}
+function carteRelaisPerdu(now){
+  const deja = app.dejaCo, fond = deja ? '#633806' : '#5F5E5A';
+  const etape = (n, k) => `<div style="display:flex;align-items:center;gap:12px"><span style="width:30px;height:30px;flex:none;border-radius:50%;background:#fff;color:${fond};font-weight:700;display:flex;align-items:center;justify-content:center">${n}</span><span style="font-size:15px">${esc(t(k))}</span></div>`;
+  return `<div style="margin:2px 16px 10px;padding:16px;border-radius:20px;background:${fond};color:#fff;display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;align-items:center;gap:12px"><span style="width:52px;height:52px;flex:none;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center">${ico('radar', 30, '#fff')}</span><span><b style="font-size:20px">${esc(t(deja ? 'relais_perdu_titre' : 'relais_cherche_titre'))}</b>${deja ? `<br><span style="font-size:13px">${esc(t('relais_perdu_depuis', duree(now - app.relaisChangeA)))}</span>` : ''}</span></div>
+    ${etape(1, 'relais_etape_1')}${etape(2, 'relais_etape_2')}
+    <button data-a="reessayer" style="min-height:52px;border-radius:16px;border:0;background:#fff;color:${fond};font-size:16px;font-weight:700">${esc(t('reessayer'))}</button>
+    ${deja ? `<p style="margin:0;font-size:13px">${esc(t('relais_sonne_seul'))}</p>` : ''}</div>`;
+}
+function ecranEquipe(){
+  const now = Date.now(), perdue = o => now - o.dernier > SANS_NOUVELLES_MS;
+  const rang = o => app.alerteActiveDe(o.id) ? 0 : perdue(o) ? 1 : o.etat === 'PENCHEE' ? 2 : 3;
+  const liste = Object.values(app.ouv).sort((a, b) => rang(a) - rang(b) || a.id - b.id);
+  const perdues = liste.filter(perdue);
+  let carte;
+  if (!relaisCo()) carte = carteRelaisPerdu(now);
+  else if (!liste.length) carte = `<div style="margin:2px 16px 10px;padding:14px 16px;border-radius:20px;background:#5F5E5A;color:#fff;display:flex;align-items:center;gap:16px"><span style="width:52px;height:52px;flex:none;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center">${ico('horloge', 32, '#fff', 3)}</span><span><b style="font-size:24px">${esc(t('attente_ceintures'))}</b><br><span style="font-size:13px">${esc(t('attente_ceintures_texte'))}</span></span></div>`;
+  else if (perdues.length) carte = `<div style="margin:2px 16px 10px;padding:14px 16px;border-radius:20px;background:#854F0B;color:#fff;display:flex;align-items:center;gap:16px"><span style="width:52px;height:52px;flex:none;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center">${ico('horloge', 32, '#fff', 3)}</span><span><b style="font-size:24px">${esc(t('a_surveiller'))}</b><br><span style="font-size:13px">${esc(t('sans_nouvelles_nb', perdues.length))}</span></span></div>`;
+  else carte = `<div style="margin:2px 16px 10px;padding:14px 16px;border-radius:20px;background:#2E5E3A;color:#fff;display:flex;align-items:center;gap:16px"><span style="width:52px;height:52px;flex:none;border-radius:50%;background:#3B6D11;display:flex;align-items:center;justify-content:center;animation:pulse 1.3s ease-in-out infinite">${ico('ok', 36, '#fff', 3)}</span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:26px;font-weight:700">${esc(t('tout_va_bien'))}</span><span style="font-size:13px;color:#EAF3DE">${esc(t('tout_va_bien_texte'))}</span></span></div>`;
+  const pauses = liste.filter(o => o.etat === 'PENCHEE').map(o => `<div style="margin:0 16px 10px;display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:#FAEEDA;color:#633806"><span style="width:36px;height:36px;flex:none;border-radius:50%;background:#F3D9AE;display:flex;align-items:center;justify-content:center">${ico('penche', 22, '#854F0B', 2.2)}</span><span style="flex:1;font-size:14px;line-height:1.4">${esc(t('besoin_pause', nomOuvriere(o.id)))}</span></div>`).join('');
+  const seg = (v, k, lab) => `<button data-a="vue" data-v="${v}" aria-pressed="${app.vue === v}" style="display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border-radius:10px;border:0;font-size:14px;background:${app.vue === v ? '#fff' : 'transparent'};color:${app.vue === v ? '#1F2A2E' : '#3F4A42'};font-weight:${app.vue === v ? 700 : 400}">${ico(k, 18)}${esc(t(lab))}</button>`;
+  const ligne = o => {
+    const a = app.alerteActiveDe(o.id), ouverte = app.ouverte === o.id; let st, col, pic;
+    if (a) { st = t('etat_alerte'); col = '#A32D2D'; pic = 'chute'; }
+    else if (perdue(o)) { st = t('etat_perdue_depuis', duree(now - o.dernier)); col = '#5F5E5A'; pic = 'horloge'; }
+    else if (o.etat === 'PENCHEE') { st = t('etat_penchee'); col = '#854F0B'; pic = 'penche'; }
+    else { st = t('etat_ok_vue', duree(now - o.dernier)); col = '#27500A'; pic = 'ok'; }
+    const v = o.lat != null ? vecteur(app.moi, o) : null;
+    return `<div style="background:#fff;border-radius:14px${a ? ';box-shadow:inset 0 0 0 2px #A32D2D' : ''}"><button data-a="ligne" data-v="${o.id}" aria-expanded="${ouverte}" style="width:100%;display:flex;align-items:center;gap:12px;padding:8px 14px;min-height:56px;border:0;background:none;color:#1F2A2E;text-align:start">${pastille(o.id)}<span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:700">${esc(nomOuvriere(o.id))}</span><span style="display:flex;align-items:center;gap:6px;font-size:13px;color:${col}">${ico(pic, 16, col, 2.4)}${esc(st)}</span></span><span style="font-size:13px;color:#4A5A4E;white-space:nowrap">${v ? '≈ ' + esc(metres(v.d)) : '?'}</span></button>${ouverte ? `<div style="display:flex;gap:8px;padding:0 14px 12px"><button data-a="sonner" data-id="${o.id}" data-v="ligne" style="display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid #A8B3A4;background:none;color:#2E5E3A;font-size:14px;font-weight:500">${ico('son', 18, '#2E5E3A')}${esc(t('faire_sonner'))}</button>${o.lat != null ? `<a href="https://www.google.com/maps?q=${o.lat.toFixed(6)},${o.lon.toFixed(6)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid #A8B3A4;color:#2E5E3A;font-size:14px;font-weight:500;text-decoration:none">${ico('carte', 18, '#2E5E3A')}${esc(t('carte'))}</a>` : ''}</div>` : ''}</div>`;
+  };
+  const sansPos = liste.filter(o => o.lat == null).map(o => `<div style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:#E4EADF;font-size:13px;color:#3F4A42">${pastille(o.id, 28, 13)}${esc(t('position_inconnue_ceinture', nomOuvriere(o.id)))}</div>`).join('');
+  const corps = !liste.length ? `<p style="margin:0;font-size:14px;color:#4A5A4E">${esc(t('aucune_ouvriere'))}</p>`
+    : app.vue === 'radar' ? `<div style="align-self:center">${radar(300, null)}</div>${sansPos}<p style="margin:0;font-size:13px;color:#4A5A4E;text-align:center">${esc(t('radar_legende'))}</p>`
+    : liste.map(ligne).join('');
+  return entete(liste.length === 1 ? c('nb1') : t('nb_ceintures', liste.length)) + carte + pauses +
+    `<div style="margin:0 16px 10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border-radius:14px;background:#E4EADF">${seg('liste', 'equipe', 'vue_liste')}${seg('radar', 'radar', 'vue_radar')}</div>
+     <div style="flex:1;display:flex;flex-direction:column;gap:8px;padding:0 16px 12px;overflow:auto">${corps}</div>` + navBas();
+}
+function ecranJournee(){
+  const jour = app.alertes, arrivees = jour.filter(a => a.etatOuv && a.fermeeA);
+  const moy = arrivees.length ? arrivees.reduce((s, a) => s + (a.fermeeA - a.debut), 0) / arrivees.length : null;
+  const blessees = jour.filter(a => a.etatOuv === 'blessee' || a.etatOuv === 'blessee_legere').length;
+  const stat = (v, lab) => `<div style="flex:1;padding:12px;border-radius:14px;background:#fff"><b style="font-size:24px">${esc(v)}</b><br><span style="font-size:12px;color:#4A5A4E">${esc(lab)}</span></div>`;
+  const deux = x => String(x).padStart(2, '0');
+  const hist = jour.slice().sort((a, b) => b.debut - a.debut).slice(0, 30).map(a => {
+    const h = new Date(a.debut), heure = `${deux(h.getDate())}/${deux(h.getMonth() + 1)} ${deux(h.getHours())}:${deux(h.getMinutes())}`;
+    const d = duree((a.fermeeA || a.debut) - a.debut); let l2, col;
+    if (a.annulee) { l2 = t('h_annulee'); col = '#4A5A4E'; }
+    else if (!a.fermeeA) { l2 = t('h_en_cours'); col = '#A32D2D'; }
+    else if (a.etatOuv) { l2 = t('h_arrivee', d, t('etat_court_' + a.etatOuv)); col = a.etatOuv === 'va_bien' ? '#27500A' : '#A32D2D'; }
+    else if (a.raison) { l2 = t('h_sans_y_aller', t(a.raison)); col = '#854F0B'; }
+    else { l2 = t('h_fermee', d); col = '#4A5A4E'; }
+    const verifier = a.fermeeA && a.raison && !a.annulee;
+    return `<div style="display:flex;align-items:center;gap:12px;padding:12px;background:#fff;border-radius:14px${verifier ? ';box-shadow:inset 0 0 0 2px #E8B27A' : ''}">${pastille(a.id, 36, 15)}<span style="flex:1"><b style="font-size:15px">${esc(heure)} · ${esc(t(a.type === 'SOS' ? 'sos' : 'chute_court'))}</b><br><span style="font-size:13px;color:${col}">${esc(l2)}</span></span></div>`;
+  }).join('') || `<p style="margin:0;font-size:14px;color:#4A5A4E">${esc(t('pas_historique'))}</p>`;
+  const penchees = Object.values(app.ouv).filter(o => o.etat === 'PENCHEE').sort((a, b) => a.id - b.id);
+  return `<div style="flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px">
+    <h3 style="margin:0;font-size:26px">${esc(t('bilan_titre'))}</h3>
+    <div style="display:flex;gap:8px">${stat(String(jour.length), t('nb_alertes'))}${stat(moy == null ? '-' : duree(moy), t('pour_arriver'))}${stat(String(blessees), t('blessees'))}</div>
+    <h3 style="margin:6px 0 0;font-size:16px">${esc(t('historique'))}</h3>${hist}
+    <h3 style="margin:6px 0 0;font-size:16px">${esc(t('bien_etre'))}</h3>
+    ${penchees.length ? penchees.map(o => `<div style="display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;background:#FAEEDA;color:#633806;font-size:14px">${ico('penche', 22, '#854F0B', 2.2)}${esc(t('besoin_pause', nomOuvriere(o.id)))}</div>`).join('')
+      : `<div style="display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;background:#fff;font-size:14px">${ico('ok', 20, '#3B6D11', 2.6)}${esc(t('aucune_pause'))}</div>`}
+    <div style="display:flex;gap:10px;padding:12px;border-radius:14px;background:#E4EADF;color:#27500A">${ico('cadenas', 20, '#3B6D11')}<p style="margin:0;font-size:13px">${esc(t('vie_privee'))}</p></div>
+  </div>` + navBas();
+}
+function ecranReglages(){
+  const l = (v, lab) => `<button data-a="lang" data-v="${v}" aria-pressed="${LANG === v}" style="min-height:44px;border-radius:10px;border:0;background:${LANG === v ? '#fff' : 'transparent'};color:#1F2A2E;font-size:15px;font-weight:${LANG === v ? 700 : 400}">${lab}</button>`;
+  const couleurs = [1, 2, 3, 4, 5].map(id => `<span style="display:flex;flex-direction:column;align-items:center;gap:4px">${pastille(id, 34, 15)}<span style="font-size:11px;color:#4A5A4E">${esc(t('couleur_' + (id - 1)))}</span></span>`).join('');
+  return `<div style="flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px">
+    <h3 style="margin:0;font-size:26px">${esc(t('reglages_titre'))}</h3>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:14px;background:#E4EADF">${l('fr', 'Français')}${l('ar', 'العربية')}${l('tn', 'تونسي')}</div>
+    ${LANG === 'en' ? `<p style="margin:0;font-size:12.5px;color:#4A5A4E">${esc(c('app_langues'))}</p>` : ''}
+    <button data-a="voix-alertes" role="switch" aria-checked="${app.voixAlertes}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:10px 14px;border-radius:14px;border:0;background:#fff;color:#1F2A2E;text-align:start"><span><span style="font-size:15px;font-weight:500">${esc(t('voix_titre'))}</span><br><span style="font-size:12px;color:#4A5A4E">${esc(t('voix_exemple'))}</span></span><b style="color:${app.voixAlertes ? '#27500A' : '#5F5E5A'}">${esc(t(app.voixAlertes ? 'ok' : 'non'))}</b></button>
+    <div style="padding:12px;border-radius:14px;background:#fff"><p style="margin:0 0 10px;font-size:15px;font-weight:500">${esc(t('couleurs_titre'))}</p><div style="display:flex;justify-content:space-between">${couleurs}</div></div>
+  </div>` + navBas();
+}
+function alertesActives(){ return app.alertes.filter(a => !a.fermeeA).sort((a, b) => (!!a.vueA - !!b.vueA) || a.debut - b.debut); }
+function cleAlerte(a){ return a.id + '-' + a.n; }
+function courante(){ const l = alertesActives(); return l.find(a => cleAlerte(a) === app.choix) || l[0] || null; }
+function alerteQuiSonne(){
+  const s = alertesActives().filter(a => !a.vueA);
+  return [s[0] || null, Math.max(0, s.length - 1)];
+}
+let dernierHtml = '', pointeurBas = false;
+function barreAlertes(liste, cour){
+  return `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 12px;background:#791F1F;color:#fff"><b style="font-size:13px">${esc(t('alertes_nb', liste.length))}</b>${liste.slice(0, 4).map(a => { const on = a === cour;
+    return `<button data-a="choixalerte" data-v="${cleAlerte(a)}" aria-pressed="${on}" style="display:flex;align-items:center;gap:4px;min-height:32px;padding:2px 8px 2px 3px;border-radius:999px;border:1px solid #fff;background:${on ? '#fff' : 'transparent'};color:${on ? '#A32D2D' : '#fff'};font-size:12px;font-weight:700">${pastille(a.id, 22, 11)}${esc(a.type === 'SOS' ? 'SOS' : t('chute_court'))}</button>`; }).join('')}</div>`;
+}
+function dessinerTel(force){
+  if (pointeurBas && !force) return;
+  const actives = alertesActives(), cour = courante(), [sonne] = alerteQuiSonne(); let html;
+  if (cour) {
+    const etape = app.etapes[cleAlerte(cour)] || 'route';
+    const corps = !cour.vueA ? ecranAlerte(cour) : etape === 'arrivee' ? ecranArrivee(cour) : etape === 'fermeture' ? ecranFermeture(cour) : ecranRoute(cour);
+    html = (actives.length > 1 ? barreAlertes(actives, cour) : '') + corps;
+  } else html = app.onglet === 'journee' ? ecranJournee() : app.onglet === 'reglages' ? ecranReglages() : ecranEquipe();
+  if (app.infos && Date.now() < app.infos.fin) html += `<div class="toast" role="status">${esc(app.infos.txt)}</div>`;
+  const ecran = $('#screen'); ecran.dir = (LANG === 'ar' || LANG === 'tn') ? 'rtl' : 'ltr'; ecran.lang = LANG === 'tn' ? 'ar-TN' : LANG;
+  if (html !== dernierHtml) { dernierHtml = html; ecran.innerHTML = html; }
+  $('#flot').classList.toggle('on', !!sonne && $('#bench').dataset.tab !== 't');
+  $('#flot').innerHTML = sonne ? `<span>${esc(c('flot'))} · ${esc(nomOuvriere(sonne.id))}</span><span>${esc(c('voir'))}</span>` : '';
+}
+
+// ====================================================================
+// Panneau des ceintures
+// ====================================================================
+const ceintures = [new Ceinture(1), new Ceinture(2), new Ceinture(3)];
+let choisie = 3;
+let dernierHtmlC = '', vueExo = 'proto', compOuvert = false;
+function melange(a, b, k){ // couleur entre a et b (k de 0 a 1)
+  const x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16), m = (s) => Math.round(((x >> s) & 255) * (1 - k) + ((y >> s) & 255) * k);
+  return '#' + ((1 << 24) + (m(16) << 16) + (m(8) << 8) + m(0)).toString(16).slice(1);
+}
+// L'ouvriere de profil (elle regarde a droite) avec l'exosuit ; le tronc tourne autour de la hanche selon l'angle
+function exoSVG(b, now){
+  const fin = vueExo === 'final', calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Chute : 0 = debout, 1 = couchee au sol (0,9 s pour tomber, 0,9 s pour se relever)
+  const doux = !!b.allongee && !b.alerte;   // s'allonge doucement : 2,5 s, sans choc
+  const auSol = (b.chuteVue && (b.mode === 'question' || b.mode === 'alerte')) || doux, tc = now - (doux ? b.allongee : b.chuteVue), tr = b.releveA ? now - b.releveA : 1e9;
+  let k = auSol ? Math.min(1, tc / (doux ? 2500 : 900)) : tr < 900 ? 1 - tr / 900 : 0; if (calme) k = auSol ? 1 : 0;
+  const e = doux ? k : k * k;   // acceleration de la chute
+  // Appui sur le bouton : la main va sur le bouton (court : aller-retour en 0,8 s ; long : tenue)
+  let kp = 0;
+  if (sosMinuterie && b.id === choisie) kp = 1;
+  else if (b.appui) { const d = now - b.appui.t; kp = d < 250 ? (b.appui.k === 'long' ? 1 : d / 250) : d < 550 ? 1 : d < 800 ? 1 - (d - 550) / 250 : 0; }
+  const a = Math.min(Math.max(b.angle, 0), 90) * (1 - k) * Math.PI / 180, deg = (a * 180 / Math.PI).toFixed(1);
+  const H = {x: 104, y: 182}, L = 92;
+  const P = (f, off) => ({x: H.x + Math.sin(a) * L * f - Math.cos(a) * off, y: H.y - Math.cos(a) * L * f - Math.sin(a) * off});
+  const q = p => p.x.toFixed(1) + ' ' + p.y.toFixed(1), X = p => p.x.toFixed(1), Y = p => p.y.toFixed(1);
+  const led = b.led(now), parle = b.voix && now - b.voix.t < 4000, tension = Math.min(1, Math.max(0, (b.angle - 10) / 60));
+  const cou = P(1, 0), tete = P(1.2, -2), epaule = P(.93, -2);
+  const main = {x: epaule.x + 8 + 6 * Math.sin(a), y: Math.min(epaule.y + 64, 268)};
+  const coude = {x: (epaule.x + main.x) / 2 + 7, y: (epaule.y + main.y) / 2};
+  const genou = {x: H.x + 6 + 10 * Math.sin(a), y: 228}, pied = {x: H.x, y: 272}, cuisse = {x: (H.x + genou.x) / 2, y: (H.y + genou.y) / 2};
+  const poulie = P(.02, 19), ancre = P(.84, 17), bo = P(.06, -3), appuiRecent = kp > .7;
+  const lp = (u, v, t) => ({x: u.x + (v.x - u.x) * t, y: u.y + (v.y - u.y) * t});
+  const mainV = lp(main, {x: bo.x + 3, y: bo.y + 3}, kp), coudeV = lp(coude, P(.42, -24), kp);
+  const boite = (p, w, h, coul, extra = '') => `<rect x="${(p.x - w / 2).toFixed(1)}" y="${(p.y - h / 2).toFixed(1)}" width="${w}" height="${h}" rx="4" fill="${coul}" transform="rotate(${deg} ${q(p)})" ${extra}/>`;
+  const repere = (p, l) => `<g><circle cx="${X(p)}" cy="${Y(p)}" r="8.5" fill="#2E5E3A" stroke="#fff" stroke-width="1.5"/><text x="${X(p)}" y="${(p.y + 3.6).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" font-family="Readex Pro,Arial">${l}</text></g>`;
+  let s = `<svg viewBox="20 44 232 238" role="img" aria-label="${esc(c(fin ? 'vue_final' : 'vue_proto'))}">`;
+  // Sol, olives, bache
+  s += `<path d="M6 276H244" stroke="#9DB089" stroke-width="2"/><path d="M120 276h110" stroke="#C0DD97" stroke-width="5" opacity=".6"/>`;
+  for (const [ox, oy] of [[150, 271], [163, 273], [176, 270], [191, 272], [205, 271]]) s += `<ellipse cx="${ox}" cy="${oy}" rx="4" ry="3" fill="#3D4A2A"/>`;
+  s += `<g transform="translate(${(15 * e).toFixed(1)} ${(78 * e).toFixed(1)}) rotate(${(88 * e).toFixed(1)} ${H.x} ${H.y})">`;
+  // Jambes
+  s += `<path d="M${q(H)} L${genou.x - 7} ${genou.y} L${pied.x - 9} ${pied.y}" stroke="#5A5A6A" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/>`;
+  s += `<path d="M${q(H)} L${genou.x} ${genou.y} L${pied.x} ${pied.y}" stroke="#4A4A5A" stroke-width="14" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M${pied.x - 4} 274h22" stroke="#2b2b33" stroke-width="6" stroke-linecap="round"/>`;
+  // Sangle de cuisse et cordelette vers la poulie
+  s += `<path d="M${(cuisse.x - 9).toFixed(1)} ${(cuisse.y - 3).toFixed(1)}L${(cuisse.x + 9).toFixed(1)} ${(cuisse.y + 3).toFixed(1)}" stroke="#3F5E8C" stroke-width="5" stroke-linecap="round"/>`;
+  s += `<path d="M${q(poulie)}L${(cuisse.x - 7).toFixed(1)} ${cuisse.y.toFixed(1)}" stroke="#444" stroke-width="1.6"/>`;
+  // Tronc, sangle du correcteur, bande latex
+  s += `<path d="M${q(H)}L${q(cou)}" stroke="#7A6A9A" stroke-width="32" stroke-linecap="round"/>`;
+  s += `<path d="M${q(P(.95, 15))}L${q(P(.12, 15))}" stroke="#3F5E8C" stroke-width="4"/>`;
+  s += `<path d="M${q(ancre)}L${q(poulie)}" stroke="${melange('#E8D27A', '#D85A30', tension)}" stroke-width="${(5.5 - tension * 2).toFixed(1)}" stroke-linecap="round"/>`;
+  // Ceinture lombaire et bretelle
+  s += `<path d="M${q(P(.06, 18))}L${q(P(.06, -18))}" stroke="#3F5E8C" stroke-width="14" stroke-linecap="round"/>`;
+  s += `<path d="M${q(P(.9, 16))}L${q(P(1, 3))}L${q(P(.76, -16))}" stroke="#3F5E8C" stroke-width="5" fill="none" stroke-linejoin="round"/>`;
+  // Bras qui ramasse, tete avec foulard
+  s += `<circle cx="${X(tete)}" cy="${Y(tete)}" r="15" fill="#B5653A"/><circle cx="${X(P(1.22, -11))}" cy="${Y(P(1.22, -11))}" r="7" fill="#C68B63"/>`;
+  // Poulie
+  s += `<circle cx="${X(poulie)}" cy="${Y(poulie)}" r="5" fill="#fff" stroke="#1F2A2E" stroke-width="2"/>`;
+  if (!fin) { // Prototype : tout dans une boite en T1-T2
+    const bt = P(.82, 26);
+    s += boite(bt, 24, 28, '#2b3530') + `<circle cx="${X(P(.88, 26))}" cy="${Y(P(.88, 26))}" r="3.6" fill="${led}"/>`;
+    s += `<path d="M${q(P(.96, 32))}L${q(P(1.14, 32))}" stroke="#1f2723" stroke-width="2.5" stroke-linecap="round"/>`;
+  } else { // Produit final : petit capteur en T1-T2, boite principale a la taille, verrou au bassin
+    s += boite(P(.84, 21), 13, 13, '#2b3530');
+    const bt = P(.3, 25);
+    s += boite(bt, 24, 26, '#2b3530') + `<circle cx="${X(P(.36, 25))}" cy="${Y(P(.36, 25))}" r="3.6" fill="${led}"/><path d="M${q(P(.44, 31))}L${q(P(.6, 31))}" stroke="#1f2723" stroke-width="2.5" stroke-linecap="round"/>`;
+    const vr = P(.0, 31);
+    s += boite(vr, 15, 12, b.verrou ? '#FAEEDA' : '#fff', `stroke="#854F0B" stroke-width="1.6" stroke-dasharray="3 2"`);
+    s += `<path d="M${q(vr)}L${q(poulie)}" stroke="#854F0B" stroke-width="1.6" stroke-dasharray="2 2"/>`;
+  }
+  // Haut-parleur sur l'epaule et bouton devant
+  const hp = P(1.01, 9);
+  s += `<circle cx="${X(hp)}" cy="${Y(hp)}" r="5" fill="#1F2A2E"/>`;
+  if (parle) { const ph = (now % 1000) / 1000; s += `<circle cx="${X(hp)}" cy="${Y(hp)}" r="${(7 + 10 * ph).toFixed(1)}" fill="none" stroke="#2E5E3A" stroke-width="2" opacity="${(1 - ph).toFixed(2)}"/>`; }
+  s += `<circle cx="${X(bo)}" cy="${Y(bo)}" r="5" fill="${appuiRecent ? '#A32D2D' : '#E8B27A'}" stroke="#1F2A2E" stroke-width="1.5"/>`;
+  if (appuiRecent) { const ph = (now % 600) / 600; s += `<circle cx="${X(bo)}" cy="${Y(bo)}" r="${(6 + 10 * ph).toFixed(1)}" fill="none" stroke="#A32D2D" stroke-width="2" opacity="${(1 - ph).toFixed(2)}"/>`; }
+  // Bras : il pend pour ramasser, ou va appuyer sur le bouton
+  s += `<path d="M${q(epaule)}L${q(coudeV)}L${q(mainV)}" stroke="#7A6A9A" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${X(mainV)}" cy="${Y(mainV)}" r="4.5" fill="#C68B63"/>`;
+  s += '</g>';
+  if (!doux && (auSol && tc > 820 && tc < 1900 || calme && auSol && tc < 1900)) {   // le choc
+    const cx0 = H.x + 40, cy0 = 246;
+    for (let i = 0; i < 7; i++) { const an = Math.PI + i * Math.PI / 6, r1 = 14, r2 = 24; s += `<path d="M${(cx0 + Math.cos(an) * r1).toFixed(1)} ${(cy0 + Math.sin(an) * r1).toFixed(1)}L${(cx0 + Math.cos(an) * r2).toFixed(1)} ${(cy0 + Math.sin(an) * r2).toFixed(1)}" stroke="#A32D2D" stroke-width="2.5" stroke-linecap="round"/>`; }
+    s += `<text x="${cx0}" y="${cy0 - 30}" text-anchor="middle" font-size="13" font-weight="700" fill="#A32D2D" font-family="Readex Pro,Arial">&gt; 2 g</text>`;
+  }
+  if (k > 0) return s + '</svg>';   // pas de reperes pendant la chute
+  // Reperes
+  s += fin ? repere(P(.84, 40), 'A') : repere(P(.82, 46), 'A');
+  s += repere(P(1.12, 22), 'B') + repere(P(.02, -30), 'C') + repere(P(.62, 33), 'D') + repere(P(-.14, -22), 'E') + repere({x: cuisse.x + 24, y: cuisse.y + 16}, 'F');
+  if (fin) s += repere(P(.3, 46), 'G') + repere(P(-.12, 44), 'H');
+  return s + '</svg>';
+}
+
+function composants(b, now){
+  const fin = vueExo === 'final', l = [];
+  const ou = k => c(fin ? (k === 'box' ? 'loc_taille' : k) : (k === 'box' ? 'loc_t1' : k));
+  const mpu = now - b.chuteVue < 6000 ? c('k_chute') : c('k_angle', Math.round(b.angle));
+  l.push(['MPU6050', c('loc_t1'), fin ? c('k_angle', Math.round(b.angle)) : mpu]);
+  if (fin) l.push(['MPU6050 n° 2', c('loc_taille'), now - b.chuteVue < 6000 ? c('k_chute') : c('k_mpu2')]);
+  l.push(['ESP32', ou('box'), 'MODE_DEMO · 50 Hz']);
+  const tx = b.lora && now - b.lora.t < 900;
+  l.push(['LoRa RA-02', ou('box'), tx ? c('k_tx', b.lora.type) : c('k_ecoute'), tx]);
+  l.push(['GPS NEO-6M', ou('box'), c('k_fix', b.lat.toFixed(5), b.lon.toFixed(5))]);
+  const v = b.voix && now - b.voix.t < 4000;
+  l.push(['DFPlayer', ou('box'), v ? c('k_lecture', String(b.voix.num).padStart(4, '0') + '.mp3') : c('k_silence'), v]);
+  l.push([c('hp_court'), c('loc_epaule'), v ? c('k_parle') : c('k_silence'), v]);
+  const bz = now < b.finBip;
+  l.push(['Buzzer', ou('box'), bz ? c('k_sonne') : c('k_eteint'), bz]);
+  l.push(['LED RGB', ou('box'), c(b.alerte ? 'k_led3' : b.cal ? 'k_led4' : 'k_led' + b.zone())]);
+  const tenue = sosMinuterie ? c('k_tenir', ((Date.now() - sosDebut) / 1000).toFixed(1)) : null;
+  l.push([c('bouton_court'), c('loc_cote'), tenue || (b.appui && now - b.appui.t < 4000 ? c(b.appui.k === 'long' ? 'k_long' : 'k_court') : '–'), !!tenue]);
+  if (fin) l.push([c('verrou'), c('loc_bassin'), (b.alerte ? c('k_libere') : b.verrou ? c('k_ferme') : c('k_ouvert')) + ' · ' + c('k_cao')]);
+  return `<details class="plus"${compOuvert ? ' open' : ''}><summary>${esc(c('composants'))}</summary><div class="comp">` + l.map(([n, o, e, vif]) => `<div class="cr${vif ? ' vif' : ''}"><b>${esc(n)}</b><span>${esc(o)}</span><span>${esc(e)}</span></div>`).join('') + '</div></details>';
+}
+
+function dessinerCeinture(force){
+  if (pointeurBas && !force) return;
+  const now = Date.now(), b = ceintures.find(x => x.id === choisie);
+  $('#who').innerHTML = ceintures.map(x => `<button data-a="choisir" data-v="${x.id}" aria-pressed="${x.id === choisie}">${pastille(x.id, 34, 15)}${esc(nomOuvriere(x.id))}${x.alerte ? ' <span class="flag" aria-hidden="true"></span>' : ''}</button>`).join('');
+  let html;
+  if (b.reelle) html = `<p class="reel">${esc(c('reel3'))}</p>`;
+  else {
+    const fin = vueExo === 'final', v = b.voix && now - b.voix.t < 7000 ? VOIX[b.voix.num] : null;
+    const gl = v ? (LANG === 'fr' ? v.fr : LANG === 'en' ? v.en : '') : '';
+    let etat, cl = '';
+    if (b.mode === 'question') { etat = c('etat_question', Math.ceil((DELAI_REPONSE_CHUTE - (now - b.tQuestion)) / 1000)); cl = 'rouge'; }
+    else if (b.mode === 'alerte' || b.mode === 'sos') { etat = b.vue ? c('etat_vue') : c(b.mode === 'sos' ? 'etat_sos' : 'etat_alerte', b.n); cl = 'rouge'; }
+    else if (b.allongee) etat = c('etat_allongee');
+    else if (b.cal) { etat = c(b.cal.endsWith('_mesure') ? 'cal_mesure' : b.cal === 'debout' ? 'cal_debout' : 'cal_avant'); cl = 'bleu'; }
+    else if (b.attenteDebout) { etat = c('cal_releve'); cl = 'bleu'; }
+    else if (b.auDela) { etat = c('etat_penchee'); cl = 'ambre'; }
+    else etat = c('etat_surv');
+    if (now < b.finBip) etat += ' ' + c('etat_bip');
+    const leg = (fin ? ['A2', 'B', 'C', 'D', 'E', 'F', 'G', 'I'] : ['A', 'B', 'C', 'D', 'E', 'F']).map(k => `<li><span class="lt">${k === 'A2' ? 'A' : k === 'I' ? 'H' : k}</span>${esc(c('leg_' + k))}</li>`).join('');
+    const seg = (k) => `<button data-a="vueexo" data-v="${k}" aria-pressed="${vueExo === k}">${esc(c('vue_' + k))}</button>`;
+    html = `<div class="segexo" role="group">${seg('proto')}${seg('final')}</div>
+      <div class="beltpic"><div id="exo"></div><div><ul class="leg">${leg}</ul><p class="noteexo">${esc(c(fin ? 'note_final' : 'note_proto'))}</p></div></div>
+      <div class="bulle ${v ? '' : 'vide'}" aria-live="polite">${v ? `<div class="n">${String(b.voix.num).padStart(4, '0')}.mp3 · ${esc(c('hp'))}</div><div class="ar" lang="ar-TN">${esc(v.ar)}</div><div class="lat">${esc(v.lat)}</div>${gl ? `<div class="gl">${esc(gl)}</div>` : ''}` : esc(c('silence'))}</div>
+      <p class="etat ${cl}">${esc(etat)}</p>
+      <div class="acts">
+        <button class="act rouge" data-a="chute" ${b.alerte ? 'disabled' : ''}><b>${esc(c('b_chute'))}</b><span>${esc(c('b_chute_d'))}</span></button>
+        <button class="act rouge" id="sos" data-sos="1" ${b.mode === 'sos' ? 'disabled' : ''}><b>${esc(c('b_sos'))}</b><span id="sos-d">${esc(c('b_sos_d'))}</span></button>
+        <button class="act vert" data-a="bouton"><b>${esc(c('b_bouton'))}</b><span>${esc(c('b_bouton_d'))}</span></button>
+        <button class="act" data-a="penchee"><b>${esc(b.angle >= 20 ? c('b_debout') : c('b_penchee'))}</b><span>${esc(c('b_postd'))}</span></button>
+        <button class="act" data-a="double" ${b.alerte ? 'disabled' : ''}><b>${esc(c('b_double'))}</b><span>${esc(c('b_double_d'))}</span></button>
+        <button class="act" data-a="allonger" ${b.alerte ? 'disabled' : ''}><b>${esc(c(b.allongee ? 'b_relever' : 'b_allonger'))}</b><span>${esc(c(b.allongee ? 'b_relever_d' : 'b_allonger_d'))}</span></button>
+      </div>
+      <div class="angle"><label for="ang">${esc(c('angle'))}</label><input id="ang" type="range" min="0" max="90" value="${Math.round(b.angle)}"><output>${Math.round(b.angle)}°</output></div>
+      <p class="zones">${esc(c('zones'))}</p>
+      <label class="bouge"><input type="checkbox" id="bouge" ${b.bouge ? 'checked' : ''}> ${esc(c('bouge'))}</label>
+      <p class="zones">${esc(b.debutCalme ? c(b.pauseComptee ? 'pause_ok' : 'pause_cours', duree(now - b.debutCalme)) : c('pause_info', duree(now - b.dernierePause)))}</p>
+      ${composants(b, now)}`;
+  }
+  if (html !== dernierHtmlC) {
+    const focusId = document.activeElement && document.activeElement.closest('#belt') ? (document.activeElement.id || document.activeElement.dataset.a) : null;
+    dernierHtmlC = html; $('#belt').innerHTML = html;
+    if (focusId) { const el = $('#belt').querySelector('#' + CSS.escape(focusId)) || $('#belt').querySelector(`[data-a="${focusId}"]`); if (el) el.focus(); }
+    if (sosMinuterie) { const btn = $('#sos'); if (btn) { btn.style.setProperty('--p', Math.min(1, (Date.now() - sosDebut) / DUREE_APPUI_LONG)); $('#sos-d').textContent = c('b_sos_tenir'); } }
+  }
+  $('#relay-led').classList.toggle('tx', now < finClignote);
+}
+
+// Le dessin est redessine a chaque image (animations de chute et d'appui), le reste du panneau 2 fois par seconde
+let dernierSvg = '';
+function boucleExo(){
+  const el = document.getElementById('exo');
+  if (el) { const b = ceintures.find(x => x.id === choisie);
+    if (b && !b.reelle) { const sv = exoSVG(b, Date.now()); if (sv !== dernierSvg || !el.firstChild) { el.innerHTML = sv; dernierSvg = sv; } } }
+  requestAnimationFrame(boucleExo);
+}
+requestAnimationFrame(boucleExo);
+
+// ====================================================================
+// Vrai relais en Web Bluetooth (meme service que LiaisonBle.kt)
+// ====================================================================
+const ble = {connecte: false, rx: null, lora: null, file: Promise.resolve(), tampon: ''};
+function bleEcrire(m){
+  if (!ble.connecte || !ble.rx) return;
+  const octets = new TextEncoder().encode(m + '\n');
+  for (let i = 0; i < octets.length; i += 20) {   // morceaux de 20 octets, comme le relais
+    const morceau = octets.slice(i, i + 20);
+    ble.file = ble.file.then(() => (ble.rx.writeValueWithoutResponse ? ble.rx.writeValueWithoutResponse(morceau) : ble.rx.writeValue(morceau))).catch(() => {});
+  }
+}
+async function bleConnecter(){
+  const msg = $('#c-ble-msg');
+  if (ble.connecte) return;
+  if (!navigator.bluetooth) { msg.hidden = false; msg.textContent = c('ble_non'); return; }
+  try {
+    const dev = await navigator.bluetooth.requestDevice({filters: [{name: 'Sanad-Relais'}, {services: [UUID_SERVICE]}], optionalServices: [UUID_SERVICE]});
+    dev.addEventListener('gattserverdisconnected', () => { ble.connecte = false; ble.rx = null; ceintures[2].reelle = false; majTextes(); dessinerTel(true); });
+    const serveur = await dev.gatt.connect(); const service = await serveur.getPrimaryService(UUID_SERVICE);
+    const tx = await service.getCharacteristic(UUID_TX); ble.rx = await service.getCharacteristic(UUID_RX);
+    tx.addEventListener('characteristicvaluechanged', e => {
+      ble.tampon += new TextDecoder().decode(e.target.value); let i;
+      while ((i = ble.tampon.indexOf('\n')) >= 0) { const l = ble.tampon.slice(0, i).trim(); ble.tampon = ble.tampon.slice(i + 1); if (l) { log('BLE', 'monte', l, c('ble_on')); app.recevoir(l); } }
+    });
+    await tx.startNotifications();
+    ble.connecte = true; ceintures[2].reelle = true; ceintures[2].mode = 'surv'; msg.hidden = true; majTextes(); dessinerTel(true); dessinerCeinture(true);
+  } catch (e) {
+    if (e && e.name === 'NotFoundError' && /cancel/i.test(e.message)) return;   // fenetre fermee par l'utilisateur
+    msg.hidden = false; msg.textContent = (e && (e.name === 'SecurityError' || /permission|policy|allowed/i.test(e.message))) ? c('ble_non') : c('ble_err', (e && e.message) || e);
+  }
+}
+
+// ====================================================================
+// Langue et textes de la page
+// ====================================================================
+function majTextes(){
+  document.documentElement.lang = LANG === 'tn' ? 'ar-TN' : LANG;
+  document.documentElement.dir = (LANG === 'ar' || LANG === 'tn') ? 'rtl' : 'ltr';
+  document.querySelectorAll('.langs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === LANG));
+  const txt = {'#c-sous':'sous', '#c-howto':'howto', '#c-ceintures':'ceintures', '#c-ceintures-d':'ceintures_d', '#c-relais':'relais', '#c-tel':'tel',
+    '#c-journal':'journal', '#c-journal-d':'journal_d', '#c-vider':'vider', '#c-reinit':'reinit', '#c-note-sim':'note_sim', '#c-note-voix':'note_voix',
+    '#t-c':'tab_c', '#t-t':'tab_t', '#t-j':'tab_j', '#c-porte-ouv':'porte_ouv', '#c-porte-relais':'porte_cheffe', '#c-porte-tel':'porte_cheffe', '#c-foot-version':'foot_version',
+    '#c-rbtn':'rel_bouton', '#c-rbtn-d':'rel_bouton_d', '#c-rregle':'rel_regle', '#c-telco':'tel_connecte'};
+  for (const [sel, k] of Object.entries(txt)) $(sel).textContent = c(k);
+  for (const [id, k, on] of [['#b-sonc', 'son_c', sonC], ['#b-sont', 'son_t', sonT]]) { $(id).textContent = c(k) + ' : ' + c(on ? 'oui' : 'non'); $(id).classList.toggle('on', on); $(id).setAttribute('aria-pressed', on); }
+  $('#b-ble').textContent = c(ble.connecte ? 'ble_on' : 'ble'); $('#b-ble').classList.toggle('on', ble.connecte);
+  $('#rbz').textContent = c(relais.buzzer ? 'rel_sonne' : 'rel_calme');
+  dernierHtml = dernierHtmlC = ''; dessinerTel(true); dessinerCeinture(true); dessinerLog();
+}
+
+// ====================================================================
+// Evenements
+// ====================================================================
+function reinitialiser(){
+  ceintures.splice(0, 3, new Ceinture(1), new Ceinture(2), new Ceinture(3)); ceintures[2].reelle = ble.connecte;
+  Object.assign(app, {ouv: {}, alertes: [], choix: null, etapes: {}, ouverte: null, onglet: 'equipe', moi: {...REF}, infos: null, lora: null, dejaCo: true, relaisChangeA: Date.now()});
+  Object.assign(relais, {suivis: [], fermees: [], telephone: true, buzzer: false}); $('#telco').checked = true;
+  lignesLog.length = 0; dessinerLog(); dessinerTel(true); dessinerCeinture(true);
+}
+document.addEventListener('pointerdown', () => { pointeurBas = true; audio(); }, true);
+document.addEventListener('pointerup', () => { pointeurBas = false; }, true);
+document.addEventListener('pointercancel', () => { pointeurBas = false; }, true);
+document.addEventListener('keydown', () => audio(), true);
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]'); if (!el) return;
+  const a = el.dataset.a, v = el.dataset.v, b = ceintures.find(x => x.id === choisie);
+  const cour = courante(), k = cour ? cleAlerte(cour) : null;
+  switch (a) {
+    case 'lang': LANG = v; try { localStorage.setItem('sanad-langue', v); } catch(_) {} majTextes(); return;
+    case 'sonc': sonC = !sonC; if (!sonC && synth) synth.cancel(); majTextes(); return;
+    case 'sont': sonT = !sonT; if (!sonT && synth) synth.cancel(); majTextes(); return;
+    case 'vueexo': vueExo = v; break;
+    case 'ble': bleConnecter(); return;
+    case 'tab': $('#bench').dataset.tab = v; document.querySelectorAll('#tabs button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === v)); window.scrollTo({top: 0}); break;
+    case 'vider': lignesLog.length = 0; dessinerLog(); return;
+    case 'reinit': reinitialiser(); return;
+    case 'choisir': choisie = +v; break;
+    case 'chute': b.chute(); break;
+    case 'bouton': b.bouton(); break;
+    case 'penchee': b.angle = b.angle >= 20 ? 4 : 45; b.calBouge(); break;
+    case 'double': b.appui = {k: 'court', t: Date.now()}; b.calDemarrer(); break;
+    case 'allonger': if (b.allongee) { b.allongee = 0; b.releveA = Date.now(); } else { b.allongee = Date.now(); b.releveA = 0; } break;
+    case 'onglet': app.onglet = v; break;
+    case 'vue': app.vue = v; break;
+    case 'jyvais': if (cour) app.jyVais(cour); break;
+    case 'choixalerte': app.choix = v; break;
+    case 'ligne': app.ouverte = app.ouverte === +v ? null : +v; break;
+    case 'relbouton': relaisBouton(); break;
+    case 'sonner': { const id = el.dataset.id; app.envoyer(`ID=${id};CMD=BIP`); app.info(v === 'ligne' ? t('balise_bipe', nomOuvriere(+id)) : t('balise_va_biper')); break; }
+    case 'appel': app.info(c('appel')); break;
+    case 'fermeture': if (k) app.etapes[k] = 'fermeture'; break;
+    case 'retour-route': if (k) app.etapes[k] = 'route'; break;
+    case 'raison': app.raison = v; break;
+    case 'arrivee': if (k) app.etapes[k] = 'arrivee'; break;
+    case 'etat': if (cour) { app.fermer(cour, null, v); if (v === 'blessee') app.info(c('appel')); } break;
+    case 'fermer-alerte': if (cour) { app.fermer(cour, app.raison, null); app.raison = 'raison_signe'; } break;
+    case 'voix-alertes': app.voixAlertes = !app.voixAlertes; break;
+  }
+  pointeurBas = false; dessinerTel(true); dessinerCeinture(true);
+});
+document.addEventListener('input', e => { const b = ceintures.find(x => x.id === choisie);
+  if (e.target.id === 'ang') { b.angle = +e.target.value; b.calBouge(); e.target.nextElementSibling.textContent = b.angle + '°'; }
+  if (e.target.id === 'bouge') { b.bouge = e.target.checked; dessinerCeinture(true); }
+  if (e.target.id === 'telco') { relais.telephone = e.target.checked; app.relaisChangeA = Date.now(); if (relais.telephone) telephoneRevenu(); dessinerTel(true); } });
+document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('plus')) compOuvert = e.target.open; }, true);
+// SOS : appui long de 3 s, a la souris, au doigt ou au clavier
+let sosDebut = 0, sosMinuterie = null;
+function sosCommencer(el){ if (el.disabled || sosMinuterie) return; sosDebut = Date.now();
+  sosMinuterie = setInterval(() => { const p = Math.min(1, (Date.now() - sosDebut) / DUREE_APPUI_LONG); const btn = $('#sos'); if (btn) { btn.style.setProperty('--p', p); $('#sos-d').textContent = c('b_sos_tenir'); }
+    if (p >= 1) { sosFinir(); const b = ceintures.find(x => x.id === choisie); b.sos(); pointeurBas = false; dessinerCeinture(true); dessinerTel(true); } }, 50); }
+function sosFinir(){ clearInterval(sosMinuterie); sosMinuterie = null; const btn = $('#sos'); if (btn) { btn.style.setProperty('--p', 0); $('#sos-d').textContent = c('b_sos_d'); } }
+document.addEventListener('pointerdown', e => { const el = e.target.closest('[data-sos]'); if (el) { e.preventDefault(); sosCommencer(el); } });
+['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => document.addEventListener(ev, e => { if (sosMinuterie && (ev !== 'pointerleave' || e.target.closest && e.target.closest('[data-sos]'))) sosFinir(); }, true));
+document.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && e.target.dataset && e.target.dataset.sos && !e.repeat) { e.preventDefault(); sosCommencer(e.target); } });
+document.addEventListener('keyup', e => { if ((e.key === ' ' || e.key === 'Enter') && e.target.dataset && e.target.dataset.sos) sosFinir(); });
+document.addEventListener('contextmenu', e => { if (e.target.closest('[data-sos]')) e.preventDefault(); });
+
+// ====================================================================
+// Boucle principale
+// ====================================================================
+let precedent = Date.now(), dernierTel = 0;
+setInterval(() => {
+  const now = Date.now(), dt = now - precedent; precedent = now;
+  ceintures.forEach(b => b.tick(now, dt));
+  // Buzzer des ceintures (quand la cheffe les fait sonner)
+  if (ceintures.some(b => b.buzzer(now)) && (now / 500 | 0) !== ((now - dt) / 500 | 0)) bip(2700, 220, .07, 'square', 'c');
+  // Sonnerie et annonce vocale de l'appli tant qu'une alerte n'a pas de "J'y vais"
+  const [sonne] = alerteQuiSonne();
+  if (sonne) {
+    if ((now / 1500 | 0) !== ((now - dt) / 1500 | 0)) sonnerie();
+    if (app.voixAlertes && now - app.derniereAnnonce > 30000) {
+      app.derniereAnnonce = now; const p = app.posAlerte(sonne), d = p ? vecteur(app.moi, p).d : null;
+      const type = t(sonne.type === 'SOS' ? 'voix_sos' : 'voix_chute');
+      setTimeout(() => parler(d != null ? t('voix_alerte_distance', type, nomOuvriere(sonne.id), Math.round(d)) : t('voix_alerte', type, nomOuvriere(sonne.id)), LANG === 'tn' ? 'ar' : LANG, 't'), 700);
+    }
+  }
+  // La cheffe marche vers l'ouvriere (son GPS bouge)
+  const cour = courante();
+  if (cour && cour.vueA && (app.etapes[cleAlerte(cour)] || 'route') === 'route') {
+    const p = app.posAlerte(cour); if (p) { const v = vecteur(app.moi, p);
+      if (v.d > 4) { const pas = Math.min(v.d - 4, 3.2 * dt / 1000); app.moi = decaler(app.moi.lat, app.moi.lon, v.nord / v.d * pas, v.est / v.d * pas); } }
+  }
+  // Buzzer de secours du relais (200 ms sur 400 ms)
+  const rb = relaisBuzzer(now);
+  if (rb && (now / 400 | 0) !== ((now - dt) / 400 | 0)) bip(2000, 180, .06, 'square', 'r');
+  if (rb !== relais.buzzer || !$('#rbz').textContent) { relais.buzzer = rb; $('#rbz').textContent = c(rb ? 'rel_sonne' : 'rel_calme'); $('#rbz').classList.toggle('on', rb); }
+  if (now - dernierTel > 400) { dernierTel = now; dessinerTel(); dessinerCeinture(); }
+}, 100);
+
+try { const l = localStorage.getItem('sanad-langue'); if (l && C[l]) LANG = l; } catch(_) {}
+if (synth) { try { synth.getVoices(); synth.onvoiceschanged = () => {}; } catch(_) {} }
+majTextes();
+}
+</script>
+<style>@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}</style>
+</body>
+</html>
